@@ -1,0 +1,133 @@
+# =============================================================================
+# stryker-uc10-unused-billing - Declarative Automation Bundle
+#
+#   job  ${var.app_name}-build   serverless: bronze (synthetic sources) -> silver -> gold in ${var.catalog}.${var.schema}
+#   app  ${var.app_name}         FastAPI + React monolith; Lakebase schema stryker_uc10_unused_billing on the shared
+#                                stryker-demo production branch (created and owned by the app SP on first start)
+#
+#   Deploy: scripts/deploy.sh   (builds the UI, creates/updates the Genie space, bundle deploy + run, UC grants)
+# =============================================================================
+bundle:
+  name: stryker_uc10_unused_billing
+
+sync:
+  include:
+    - app/static/**
+  exclude:
+    - frontend/**
+    - tests/**
+    - docs/**
+    - .venv/**
+    - "**/__pycache__/**"
+    - "**/.pytest_cache/**"
+
+variables:
+  catalog:
+    description: Unity Catalog catalog (exists)
+    default: serverless_stable_bico5u_catalog
+  schema:
+    description: UC schema of the bronze / silver / gold tables
+    default: stryker_uc10_unused_billing
+  warehouse_id:
+    description: SQL warehouse (read tier, Genie re-runs, workflow publish)
+    default: caa78c73ee203340
+  app_name:
+    description: Databricks App name (prefixes every other resource)
+    default: stryker-uc10-unused-billing
+  genie_space_id:
+    description: Genie space created by scripts/create_genie_space.py (deploy.sh passes it)
+  lakebase_branch:
+    description: Lakebase branch the app binds (shared stryker-demo project)
+    default: projects/stryker-demo/branches/production
+  lakebase_database:
+    description: Lakebase database resource
+    default: projects/stryker-demo/branches/production/databases/databricks-postgres
+  lakebase_endpoint:
+    description: Lakebase endpoint the app mints credentials for
+    default: projects/stryker-demo/branches/production/endpoints/primary
+  bootstrap_admins:
+    description: Deploy-time admins (comma-separated); defaults to the deploying CLI user
+    default: ${workspace.current_user.userName}
+
+resources:
+  jobs:
+    build:
+      name: ${var.app_name}-build
+      description: "Rebuilds the Use-Case-10 medallion (bronze sources only when missing or reseed=true; silver and gold always)."
+      parameters:
+        - name: reseed
+          default: "false"
+      tasks:
+        - task_key: build_medallion
+          environment_key: default
+          spark_python_task:
+            python_file: pipeline/job_build.py
+            parameters: ["--root", "${workspace.file_path}", "--catalog", "${var.catalog}", "--schema", "${var.schema}",
+                         "--reseed", "{{job.parameters.reseed}}"]
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+      schedule:
+        quartz_cron_expression: "0 0 5 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+  apps:
+    uc10_app:
+      name: ${var.app_name}
+      description: "Unused Billing & LTC Flip Tracking (Stryker Use-Case-10): worklist, priority review, maker-checker approvals, SLA reminders, Ask Genie. Synthetic data."
+      source_code_path: ./app
+      config:
+        command: ["python", "app.py"]
+        env:
+          - name: UC10_APP_NAME
+            value: ${var.app_name}
+          - name: UC10_CATALOG
+            value: ${var.catalog}
+          - name: UC10_SCHEMA
+            value: ${var.schema}
+          - name: UC10_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: UC10_LAKEBASE_ENDPOINT
+            value: ${var.lakebase_endpoint}
+          - name: UC10_LAKEBASE_DATABASE
+            value: databricks_postgres
+          - name: UC10_PG_SCHEMA
+            value: stryker_uc10_unused_billing
+          - name: UC10_GENIE_SPACE_ID
+            value_from: genie-space
+          - name: UC10_BUILD_JOB_ID
+            value_from: build-job
+          - name: BOOTSTRAP_ADMINS
+            value: ${var.bootstrap_admins}
+      resources:
+        - name: sql-warehouse
+          description: Warehouse for the UC read tier, Genie SQL re-runs and the workflow publish
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          description: Lakebase stryker-demo production branch (app schema stryker_uc10_unused_billing)
+          postgres:
+            branch: ${var.lakebase_branch}
+            database: ${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: genie-space
+          description: Unused billing Genie space (Ask Genie page)
+          genie_space:
+            name: stryker-uc10-unused-billing
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: build-job
+          description: Medallion rebuild triggered from Admin
+          job:
+            id: ${resources.jobs.build.id}
+            permission: CAN_MANAGE_RUN
+
+targets:
+  demo:
+    default: true
+    workspace:
+      host: https://fevm-serverless-stable-bico5u.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/demo

@@ -1,0 +1,10 @@
+.venv/
+.databricks/
+.uc10_deploy.json
+__pycache__/
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+app/static/
+*.pyc
+.DS_Store

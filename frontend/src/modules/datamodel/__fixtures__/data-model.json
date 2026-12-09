@@ -1,0 +1,4941 @@
+{
+ "catalog": "serverless_stable_bico5u_catalog",
+ "schemas": [
+  {
+   "name": "bronze",
+   "schema": "bronze",
+   "layer": "bronze",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "comment": "Bronze layer of serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "tables": [
+    {
+     "name": "bronze_customer_master",
+     "table": "bronze.bronze_customer_master",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_customer_master",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "Customer Master as landed from the CRM / MDM golden record: one row per sold-to customer (hospital or ASC) with the customer type that drives priority (Strategic Key Account, Key Account, Standard), country, and the Customer Service owner, sales rep and country manager. Synthetic, fictional customers.",
+     "row_count": 30,
+     "columns": [
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer address number (JDE AN8) - the sold-to key used by every source",
+       "nullable": true
+      },
+      {
+       "name": "customer_name",
+       "type": "STRING",
+       "comment": "Legal / trading name of the customer",
+       "nullable": true
+      },
+      {
+       "name": "customer_type",
+       "type": "STRING",
+       "comment": "Segment: Strategic Key Account | Key Account | Standard (drives priority)",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO 3166-1 alpha-2 country of the customer (US, CA, GB, DE, AU, JP)",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name",
+       "nullable": true
+      },
+      {
+       "name": "region",
+       "type": "STRING",
+       "comment": "Commercial region: North America | EMEA | APAC",
+       "nullable": true
+      },
+      {
+       "name": "city",
+       "type": "STRING",
+       "comment": "City (and state / province)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Invoicing currency (ISO 4217)",
+       "nullable": true
+      },
+      {
+       "name": "payment_terms",
+       "type": "STRING",
+       "comment": "Payment terms code (N30 = net 30 days ...)",
+       "nullable": true
+      },
+      {
+       "name": "credit_limit",
+       "type": "DOUBLE",
+       "comment": "Credit limit in the invoicing currency",
+       "nullable": true
+      },
+      {
+       "name": "cs_owner",
+       "type": "STRING",
+       "comment": "Customer Service owner who works unused billing for this account",
+       "nullable": true
+      },
+      {
+       "name": "sales_rep",
+       "type": "STRING",
+       "comment": "Territory sales representative",
+       "nullable": true
+      },
+      {
+       "name": "country_manager",
+       "type": "STRING",
+       "comment": "Country manager accountable for the country's exposure",
+       "nullable": true
+      },
+      {
+       "name": "ltc_eligible",
+       "type": "STRING",
+       "comment": "Y when the account may hold Long-Term Consignment stock",
+       "nullable": true
+      },
+      {
+       "name": "account_since",
+       "type": "DATE",
+       "comment": "Customer since",
+       "nullable": true
+      },
+      {
+       "name": "source_system",
+       "type": "STRING",
+       "comment": "Lineage: system the record was extracted from",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "customer_number"
+     ],
+     "primary_key_source": "declared",
+     "domain": "customers",
+     "exists": true
+    },
+    {
+     "name": "bronze_ref_fx_rates",
+     "table": "bronze.bronze_ref_fx_rates",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_ref_fx_rates",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "Group Treasury month-end FX rates used to state every exposure in USD (one row per currency).",
+     "row_count": 6,
+     "columns": [
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "ISO 4217 currency",
+       "nullable": true
+      },
+      {
+       "name": "usd_rate",
+       "type": "DOUBLE",
+       "comment": "USD per 1 unit of the currency (multiply a local amount by this to get USD)",
+       "nullable": true
+      },
+      {
+       "name": "rate_date",
+       "type": "DATE",
+       "comment": "Month-end date of the rate",
+       "nullable": true
+      },
+      {
+       "name": "rate_type",
+       "type": "STRING",
+       "comment": "Rate type (Month-end closing)",
+       "nullable": true
+      },
+      {
+       "name": "source",
+       "type": "STRING",
+       "comment": "Lineage: Group Treasury",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "currency_code"
+     ],
+     "primary_key_source": "declared",
+     "domain": "customers",
+     "exists": true
+    },
+    {
+     "name": "bronze_unused_billing_lines",
+     "table": "bronze.bronze_unused_billing_lines",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_unused_billing_lines",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "Unused Billing Lines exactly as kept in the legacy regional Excel flagging workbooks (one row per flagged sales-order line, as pasted by Customer Service). Contains the workbook's known defects on purpose: a few duplicate rows, billed quantities that disagree with JDE, statuses never updated after JDE posted a credit.",
+     "row_count": 66,
+     "columns": [
+      {
+       "name": "ub_line_id",
+       "type": "STRING",
+       "comment": "Workbook row id (UB-26-nnnn). Rows >= UB-26-0900 are re-pasted duplicates",
+       "nullable": true
+      },
+      {
+       "name": "source_workbook",
+       "type": "STRING",
+       "comment": "Regional workbook file the row came from",
+       "nullable": true
+      },
+      {
+       "name": "sheet_row",
+       "type": "INT",
+       "comment": "Row number in the workbook sheet",
+       "nullable": true
+      },
+      {
+       "name": "flagged_date",
+       "type": "DATE",
+       "comment": "Date Customer Service flagged the line as unused billing",
+       "nullable": true
+      },
+      {
+       "name": "flagged_by",
+       "type": "STRING",
+       "comment": "Customer Service person who flagged it",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "JDE sales order number (F4211 SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "so_type",
+       "type": "STRING",
+       "comment": "JDE order type (F4211 SDDCTO): SB bill-only, SK kit billed on shipment, SO standard",
+       "nullable": true
+      },
+      {
+       "name": "so_line",
+       "type": "STRING",
+       "comment": "JDE line number as displayed (1.000); F4211 stores it x1000 (SDLNID 1000)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_number",
+       "type": "STRING",
+       "comment": "Invoice document number (F03B11 RPDOC) as typed into the workbook",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Sold-to customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "item_number",
+       "type": "STRING",
+       "comment": "Item / SKU (JDE 2nd item number, F4101 IMLITM)",
+       "nullable": true
+      },
+      {
+       "name": "billed_qty",
+       "type": "INT",
+       "comment": "Quantity billed according to the workbook (may disagree with JDE)",
+       "nullable": true
+      },
+      {
+       "name": "used_qty",
+       "type": "INT",
+       "comment": "Quantity the customer actually used (usage sheet)",
+       "nullable": true
+      },
+      {
+       "name": "unit_price",
+       "type": "DOUBLE",
+       "comment": "Unit price in the invoicing currency",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Invoicing currency",
+       "nullable": true
+      },
+      {
+       "name": "reason_code",
+       "type": "STRING",
+       "comment": "Why the billing is unused: USAGE_SHEET_SHORTFALL, SURGERY_CANCELLED, KIT_NOT_FULLY_USED, LOANER_RETURN_PENDING, OVER_SHIPMENT, DUPLICATE_BILLING",
+       "nullable": true
+      },
+      {
+       "name": "reason_text",
+       "type": "STRING",
+       "comment": "Reason explained",
+       "nullable": true
+      },
+      {
+       "name": "workbook_status",
+       "type": "STRING",
+       "comment": "Status typed in the workbook (Open, In progress, Credit requested, Write-off review, Flipped to LTC, Resolved, Written off, Reclassified)",
+       "nullable": true
+      },
+      {
+       "name": "open_action",
+       "type": "STRING",
+       "comment": "Next action noted in the workbook",
+       "nullable": true
+      },
+      {
+       "name": "action_owner",
+       "type": "STRING",
+       "comment": "Person owning the next action",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flip_flag",
+       "type": "STRING",
+       "comment": "Y when the workbook says the line was flipped to Long-Term Consignment",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flip_date",
+       "type": "DATE",
+       "comment": "Flip date as typed in the workbook",
+       "nullable": true
+      },
+      {
+       "name": "notes",
+       "type": "STRING",
+       "comment": "Free-text notes",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "ub_line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "unused_billing",
+     "exists": true
+    },
+    {
+     "name": "bronze_sales_order_history",
+     "table": "bronze.bronze_sales_order_history",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_sales_order_history",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "Sales Order History from order management: one row per sales or credit order header with the clinical context (case date, surgeon, department), customer PO, channel and sales rep.",
+     "row_count": 87,
+     "columns": [
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Sales order number (= JDE F4211 SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "order_type",
+       "type": "STRING",
+       "comment": "Order type: SB bill-only, SK loaner kit, SO standard, CO credit order",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Sold-to customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "order_date",
+       "type": "DATE",
+       "comment": "Order entry date",
+       "nullable": true
+      },
+      {
+       "name": "case_date",
+       "type": "DATE",
+       "comment": "Surgery / case date the order supported (bill-only and kit orders)",
+       "nullable": true
+      },
+      {
+       "name": "surgeon",
+       "type": "STRING",
+       "comment": "Surgeon on the case (fictional)",
+       "nullable": true
+      },
+      {
+       "name": "hospital_department",
+       "type": "STRING",
+       "comment": "Department that consumed the products",
+       "nullable": true
+      },
+      {
+       "name": "customer_po",
+       "type": "STRING",
+       "comment": "Customer purchase order / credit reference",
+       "nullable": true
+      },
+      {
+       "name": "channel",
+       "type": "STRING",
+       "comment": "Order channel: Consignment bill-only, Loaner kit, Direct order, EDI, Credit order",
+       "nullable": true
+      },
+      {
+       "name": "sales_rep",
+       "type": "STRING",
+       "comment": "Sales rep on the order",
+       "nullable": true
+      },
+      {
+       "name": "header_status",
+       "type": "STRING",
+       "comment": "Header status in order management: Invoiced, Credited, Entered",
+       "nullable": true
+      },
+      {
+       "name": "order_total",
+       "type": "DOUBLE",
+       "comment": "Order total in the order currency (negative for credit orders)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Order currency",
+       "nullable": true
+      },
+      {
+       "name": "source_system",
+       "type": "STRING",
+       "comment": "Lineage",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "so_number"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "bronze_ltc_consignment_agreements",
+     "table": "bronze.bronze_ltc_consignment_agreements",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_ltc_consignment_agreements",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "LTC Consignment Agreements: Long-Term Consignment contracts under which a customer keeps Stryker-owned stock on site and is billed only on usage. One row per agreement.",
+     "row_count": 13,
+     "columns": [
+      {
+       "name": "agreement_id",
+       "type": "STRING",
+       "comment": "Agreement id (LTC-<country>-<year>-nnn)",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer holding the consignment (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "Country of the agreement",
+       "nullable": true
+      },
+      {
+       "name": "agreement_type",
+       "type": "STRING",
+       "comment": "Long-Term Consignment",
+       "nullable": true
+      },
+      {
+       "name": "status",
+       "type": "STRING",
+       "comment": "Active | Pending Signature | Expired",
+       "nullable": true
+      },
+      {
+       "name": "start_date",
+       "type": "DATE",
+       "comment": "Agreement start",
+       "nullable": true
+      },
+      {
+       "name": "end_date",
+       "type": "DATE",
+       "comment": "Agreement end",
+       "nullable": true
+      },
+      {
+       "name": "consignment_branch",
+       "type": "STRING",
+       "comment": "JDE consignment branch/plant holding the stock (F41021 LIMCU)",
+       "nullable": true
+      },
+      {
+       "name": "consignment_location",
+       "type": "STRING",
+       "comment": "JDE location of the customer's consignment stock (F41021 LILOCN = AN8.CONS)",
+       "nullable": true
+      },
+      {
+       "name": "max_consigned_value",
+       "type": "DOUBLE",
+       "comment": "Maximum value of stock allowed on consignment (agreement currency)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Agreement currency",
+       "nullable": true
+      },
+      {
+       "name": "review_cycle",
+       "type": "STRING",
+       "comment": "How often par levels are reviewed",
+       "nullable": true
+      },
+      {
+       "name": "customer_signatory",
+       "type": "STRING",
+       "comment": "Customer signatory (role)",
+       "nullable": true
+      },
+      {
+       "name": "stryker_owner",
+       "type": "STRING",
+       "comment": "Stryker owner of the agreement (country manager)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "agreement_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "bronze_ltc_agreement_lines",
+     "table": "bronze.bronze_ltc_agreement_lines",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_ltc_agreement_lines",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "LTC agreement schedule lines: items and par quantities held under each agreement. A line that carries a source sales-order line and a flip date records an LTC flip: billed-but-unused stock converted into long-term consignment instead of being credited and returned.",
+     "row_count": 41,
+     "columns": [
+      {
+       "name": "agreement_line_id",
+       "type": "STRING",
+       "comment": "Agreement line id",
+       "nullable": true
+      },
+      {
+       "name": "agreement_id",
+       "type": "STRING",
+       "comment": "Agreement (bronze_ltc_consignment_agreements.agreement_id)",
+       "nullable": true
+      },
+      {
+       "name": "item_number",
+       "type": "STRING",
+       "comment": "Item / SKU (F4101 IMLITM)",
+       "nullable": true
+      },
+      {
+       "name": "agreed_par_qty",
+       "type": "INT",
+       "comment": "Par quantity agreed on consignment",
+       "nullable": true
+      },
+      {
+       "name": "source_so_number",
+       "type": "BIGINT",
+       "comment": "For a flip: the billed sales order (F4211 SDDOCO) whose unused quantity was flipped",
+       "nullable": true
+      },
+      {
+       "name": "source_so_type",
+       "type": "STRING",
+       "comment": "For a flip: order type of the source line (SDDCTO)",
+       "nullable": true
+      },
+      {
+       "name": "source_so_line",
+       "type": "INT",
+       "comment": "For a flip: JDE line number x1000 (SDLNID) of the source line",
+       "nullable": true
+      },
+      {
+       "name": "flipped_qty",
+       "type": "INT",
+       "comment": "For a flip: quantity converted to consignment",
+       "nullable": true
+      },
+      {
+       "name": "flip_date",
+       "type": "DATE",
+       "comment": "For a flip: date the unused billing line was flipped to LTC",
+       "nullable": true
+      },
+      {
+       "name": "flip_reference",
+       "type": "STRING",
+       "comment": "For a flip: flip reference (FLIP-yyyymm-nnn)",
+       "nullable": true
+      },
+      {
+       "name": "line_status",
+       "type": "STRING",
+       "comment": "Active | Removed",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "agreement_line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "bronze_business_comments",
+     "table": "bronze.bronze_business_comments",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_business_comments",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "Business Comments written back by the legacy Power Apps form (one row per comment). The app replaces this form: new comments live in Lakebase, these remain read-only history in every line's thread.",
+     "row_count": 70,
+     "columns": [
+      {
+       "name": "comment_id",
+       "type": "STRING",
+       "comment": "Power Apps comment id (PA-nnnnn)",
+       "nullable": true
+      },
+      {
+       "name": "ub_line_id",
+       "type": "STRING",
+       "comment": "Workbook row the comment was written against",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Sales order (SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "so_line",
+       "type": "STRING",
+       "comment": "Line number as displayed (1.000)",
+       "nullable": true
+      },
+      {
+       "name": "comment_text",
+       "type": "STRING",
+       "comment": "Comment body",
+       "nullable": true
+      },
+      {
+       "name": "author_name",
+       "type": "STRING",
+       "comment": "Author (fictional person)",
+       "nullable": true
+      },
+      {
+       "name": "author_role",
+       "type": "STRING",
+       "comment": "Customer Service | Finance | Sales",
+       "nullable": true
+      },
+      {
+       "name": "created_at",
+       "type": "TIMESTAMP",
+       "comment": "When the comment was written",
+       "nullable": true
+      },
+      {
+       "name": "category",
+       "type": "STRING",
+       "comment": "Customer contact | Finance note | Sales feedback",
+       "nullable": true
+      },
+      {
+       "name": "source_app",
+       "type": "STRING",
+       "comment": "Lineage: Power Apps form version",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "comment_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "comments",
+     "exists": true
+    },
+    {
+     "name": "bronze_jde_f4101_item_master",
+     "table": "bronze.bronze_jde_f4101_item_master",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_jde_f4101_item_master",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "JDE F4101 Item Master (standard JD Edwards layout, IM prefix): one row per item.",
+     "row_count": 28,
+     "columns": [
+      {
+       "name": "IMITM",
+       "type": "BIGINT",
+       "comment": "IMITM - short item number (internal 8-digit item key used by F4211 SDITM / F41021 LIITM)",
+       "nullable": true
+      },
+      {
+       "name": "IMLITM",
+       "type": "STRING",
+       "comment": "IMLITM - 2nd item number = the catalogue SKU customers and sales use",
+       "nullable": true
+      },
+      {
+       "name": "IMDSC1",
+       "type": "STRING",
+       "comment": "IMDSC1 - item description line 1",
+       "nullable": true
+      },
+      {
+       "name": "IMDSC2",
+       "type": "STRING",
+       "comment": "IMDSC2 - description line 2 (here: franchise name)",
+       "nullable": true
+      },
+      {
+       "name": "IMSRP1",
+       "type": "STRING",
+       "comment": "IMSRP1 - sales category code 1 = franchise (JR, TE, SP, IN, SM, EN, NV, CM, MD)",
+       "nullable": true
+      },
+      {
+       "name": "IMSRP2",
+       "type": "STRING",
+       "comment": "IMSRP2 - sales category code 2 = product line",
+       "nullable": true
+      },
+      {
+       "name": "IMUOM1",
+       "type": "STRING",
+       "comment": "IMUOM1 - primary unit of measure",
+       "nullable": true
+      },
+      {
+       "name": "IMSTKT",
+       "type": "STRING",
+       "comment": "IMSTKT - stocking type (S stocked / consignable, N non-stock)",
+       "nullable": true
+      },
+      {
+       "name": "IMGLPT",
+       "type": "STRING",
+       "comment": "IMGLPT - G/L class code",
+       "nullable": true
+      },
+      {
+       "name": "IMLNTY",
+       "type": "STRING",
+       "comment": "IMLNTY - default line type",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "IMITM"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "bronze_jde_f4211_sales_order_detail",
+     "table": "bronze.bronze_jde_f4211_sales_order_detail",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_jde_f4211_sales_order_detail",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "JDE F4211 Sales Order Detail (standard JD Edwards layout, SD prefix): one row per order line - the billed bill-only / kit / standard lines and the credit-order (CO) lines that reverse them. Dates are JDE Julian CYYDDD (126340 = 2026 day 340); line numbers are stored x1000.",
+     "row_count": 98,
+     "columns": [
+      {
+       "name": "SDKCOO",
+       "type": "STRING",
+       "comment": "SDKCOO - order key company",
+       "nullable": true
+      },
+      {
+       "name": "SDDOCO",
+       "type": "BIGINT",
+       "comment": "SDDOCO - sales order number",
+       "nullable": true
+      },
+      {
+       "name": "SDDCTO",
+       "type": "STRING",
+       "comment": "SDDCTO - order type: SB bill-only (consignment usage), SK kit billed on shipment, SO standard, CO credit order",
+       "nullable": true
+      },
+      {
+       "name": "SDLNID",
+       "type": "INT",
+       "comment": "SDLNID - line number x1000 (1000 = line 1.000)",
+       "nullable": true
+      },
+      {
+       "name": "SDMCU",
+       "type": "STRING",
+       "comment": "SDMCU - business unit / branch plant that shipped the line",
+       "nullable": true
+      },
+      {
+       "name": "SDAN8",
+       "type": "BIGINT",
+       "comment": "SDAN8 - sold-to address number (customer)",
+       "nullable": true
+      },
+      {
+       "name": "SDSHAN",
+       "type": "BIGINT",
+       "comment": "SDSHAN - ship-to address number",
+       "nullable": true
+      },
+      {
+       "name": "SDTRDJ",
+       "type": "INT",
+       "comment": "SDTRDJ - order date (JDE Julian CYYDDD)",
+       "nullable": true
+      },
+      {
+       "name": "SDDRQJ",
+       "type": "INT",
+       "comment": "SDDRQJ - requested date (JDE Julian) = case date for bill-only / kit orders",
+       "nullable": true
+      },
+      {
+       "name": "SDIVD",
+       "type": "INT",
+       "comment": "SDIVD - invoice date (JDE Julian); 0 = not invoiced yet",
+       "nullable": true
+      },
+      {
+       "name": "SDITM",
+       "type": "BIGINT",
+       "comment": "SDITM - short item number (F4101 IMITM)",
+       "nullable": true
+      },
+      {
+       "name": "SDLITM",
+       "type": "STRING",
+       "comment": "SDLITM - 2nd item number / SKU (F4101 IMLITM)",
+       "nullable": true
+      },
+      {
+       "name": "SDDSC1",
+       "type": "STRING",
+       "comment": "SDDSC1 - line description",
+       "nullable": true
+      },
+      {
+       "name": "SDLNTY",
+       "type": "STRING",
+       "comment": "SDLNTY - line type: S stock, C credit, CF credit for consignment (LTC) flip",
+       "nullable": true
+      },
+      {
+       "name": "SDNXTR",
+       "type": "STRING",
+       "comment": "SDNXTR - next status code (999 = closed)",
+       "nullable": true
+      },
+      {
+       "name": "SDLTTR",
+       "type": "STRING",
+       "comment": "SDLTTR - last status code: 520 entered, 540 pick/credit printed, 560 ship confirmed, 580 invoiced, 620 sales update complete",
+       "nullable": true
+      },
+      {
+       "name": "SDUOM",
+       "type": "STRING",
+       "comment": "SDUOM - transaction unit of measure",
+       "nullable": true
+      },
+      {
+       "name": "SDUORG",
+       "type": "INT",
+       "comment": "SDUORG - quantity ordered (negative on credit orders)",
+       "nullable": true
+      },
+      {
+       "name": "SDSOQS",
+       "type": "INT",
+       "comment": "SDSOQS - quantity shipped = quantity billed",
+       "nullable": true
+      },
+      {
+       "name": "SDSOBK",
+       "type": "INT",
+       "comment": "SDSOBK - quantity backordered",
+       "nullable": true
+      },
+      {
+       "name": "SDSOCN",
+       "type": "INT",
+       "comment": "SDSOCN - quantity canceled",
+       "nullable": true
+      },
+      {
+       "name": "SDUPRC",
+       "type": "DOUBLE",
+       "comment": "SDUPRC - unit price (order currency)",
+       "nullable": true
+      },
+      {
+       "name": "SDAEXP",
+       "type": "DOUBLE",
+       "comment": "SDAEXP - extended price = SDUPRC x SDUORG",
+       "nullable": true
+      },
+      {
+       "name": "SDCRCD",
+       "type": "STRING",
+       "comment": "SDCRCD - currency code",
+       "nullable": true
+      },
+      {
+       "name": "SDDOC",
+       "type": "BIGINT",
+       "comment": "SDDOC - invoice / credit memo document number (F03B11 RPDOC); 0 = not yet invoiced",
+       "nullable": true
+      },
+      {
+       "name": "SDDCT",
+       "type": "STRING",
+       "comment": "SDDCT - invoice document type: RI invoice, RM credit memo",
+       "nullable": true
+      },
+      {
+       "name": "SDVR01",
+       "type": "STRING",
+       "comment": "SDVR01 - reference: customer PO, or 'CR <SDDOCO>/<line>' naming the billed line a credit reverses",
+       "nullable": true
+      },
+      {
+       "name": "SDLOTN",
+       "type": "STRING",
+       "comment": "SDLOTN - lot / serial number",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "SDKCOO",
+      "SDDOCO",
+      "SDDCTO",
+      "SDLNID"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "bronze_jde_f41021_item_location",
+     "table": "bronze.bronze_jde_f41021_item_location",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_jde_f41021_item_location",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "JDE F41021 Item Location (standard JD Edwards layout, LI prefix): on-hand stock by item, branch/plant, location and lot - here the consignment locations at customer sites (LILOCN = <AN8>.CONS).",
+     "row_count": 40,
+     "columns": [
+      {
+       "name": "LIITM",
+       "type": "BIGINT",
+       "comment": "LIITM - short item number (F4101 IMITM)",
+       "nullable": true
+      },
+      {
+       "name": "LILITM",
+       "type": "STRING",
+       "comment": "LILITM - 2nd item number / SKU (denormalised for readability)",
+       "nullable": true
+      },
+      {
+       "name": "LIMCU",
+       "type": "STRING",
+       "comment": "LIMCU - consignment branch/plant (CNS<country>01)",
+       "nullable": true
+      },
+      {
+       "name": "LILOCN",
+       "type": "STRING",
+       "comment": "LILOCN - location: <customer AN8>.CONS = stock held at that customer's site",
+       "nullable": true
+      },
+      {
+       "name": "LILOTN",
+       "type": "STRING",
+       "comment": "LILOTN - lot number",
+       "nullable": true
+      },
+      {
+       "name": "LIPQOH",
+       "type": "INT",
+       "comment": "LIPQOH - quantity on hand at the location",
+       "nullable": true
+      },
+      {
+       "name": "LIHCOM",
+       "type": "INT",
+       "comment": "LIHCOM - hard-committed quantity",
+       "nullable": true
+      },
+      {
+       "name": "LIPCOM",
+       "type": "INT",
+       "comment": "LIPCOM - soft-committed quantity",
+       "nullable": true
+      },
+      {
+       "name": "LIUPMJ",
+       "type": "INT",
+       "comment": "LIUPMJ - date last updated (JDE Julian)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "LIITM",
+      "LIMCU",
+      "LILOCN",
+      "LILOTN"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "bronze_jde_f03b11_customer_ledger",
+     "table": "bronze.bronze_jde_f03b11_customer_ledger",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.bronze_jde_f03b11_customer_ledger",
+     "schema": "bronze",
+     "layer": "bronze",
+     "comment": "JDE F03B11 Customer Ledger (standard JD Edwards layout, RP prefix): invoices (RI) and credit memos (RM) with open amount and pay status - the AR side of every billed or credited line.",
+     "row_count": 82,
+     "columns": [
+      {
+       "name": "RPKCO",
+       "type": "STRING",
+       "comment": "RPKCO - document company",
+       "nullable": true
+      },
+      {
+       "name": "RPDOC",
+       "type": "BIGINT",
+       "comment": "RPDOC - document (invoice / credit memo) number",
+       "nullable": true
+      },
+      {
+       "name": "RPDCT",
+       "type": "STRING",
+       "comment": "RPDCT - document type: RI invoice, RM credit memo",
+       "nullable": true
+      },
+      {
+       "name": "RPSFX",
+       "type": "STRING",
+       "comment": "RPSFX - pay item",
+       "nullable": true
+      },
+      {
+       "name": "RPAN8",
+       "type": "BIGINT",
+       "comment": "RPAN8 - customer address number",
+       "nullable": true
+      },
+      {
+       "name": "RPDIVJ",
+       "type": "INT",
+       "comment": "RPDIVJ - invoice date (JDE Julian)",
+       "nullable": true
+      },
+      {
+       "name": "RPDDJ",
+       "type": "INT",
+       "comment": "RPDDJ - due date (JDE Julian)",
+       "nullable": true
+      },
+      {
+       "name": "RPAG",
+       "type": "DOUBLE",
+       "comment": "RPAG - gross amount (negative for credit memos)",
+       "nullable": true
+      },
+      {
+       "name": "RPAAP",
+       "type": "DOUBLE",
+       "comment": "RPAAP - open amount still owed",
+       "nullable": true
+      },
+      {
+       "name": "RPPST",
+       "type": "STRING",
+       "comment": "RPPST - pay status: A open, H on hold / disputed (short-paid), P paid",
+       "nullable": true
+      },
+      {
+       "name": "RPCRCD",
+       "type": "STRING",
+       "comment": "RPCRCD - currency",
+       "nullable": true
+      },
+      {
+       "name": "RPSDOC",
+       "type": "BIGINT",
+       "comment": "RPSDOC - sales order number that raised the document (F4211 SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "RPSDCT",
+       "type": "STRING",
+       "comment": "RPSDCT - sales order type",
+       "nullable": true
+      },
+      {
+       "name": "RPVR01",
+       "type": "STRING",
+       "comment": "RPVR01 - reference (customer PO / credit reference)",
+       "nullable": true
+      },
+      {
+       "name": "RPRMK",
+       "type": "STRING",
+       "comment": "RPRMK - remark",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "RPKCO",
+      "RPDOC",
+      "RPDCT",
+      "RPSFX"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    }
+   ]
+  },
+  {
+   "name": "silver",
+   "schema": "silver",
+   "layer": "silver",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "comment": "Silver layer of serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "tables": [
+    {
+     "name": "silver_customer",
+     "table": "silver.silver_customer",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_customer",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Conformed customer dimension: Customer Master + USD rate + LTC agreement (one row per customer).",
+     "row_count": 30,
+     "columns": [
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer address number (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "customer_name",
+       "type": "STRING",
+       "comment": "Customer name",
+       "nullable": true
+      },
+      {
+       "name": "customer_type",
+       "type": "STRING",
+       "comment": "Strategic Key Account | Key Account | Standard",
+       "nullable": true
+      },
+      {
+       "name": "customer_type_rank",
+       "type": "INT",
+       "comment": "1 Strategic Key Account, 2 Key Account, 3 Standard",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name",
+       "nullable": true
+      },
+      {
+       "name": "region",
+       "type": "STRING",
+       "comment": "North America | EMEA | APAC",
+       "nullable": true
+      },
+      {
+       "name": "city",
+       "type": "STRING",
+       "comment": "City",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Invoicing currency",
+       "nullable": true
+      },
+      {
+       "name": "usd_rate",
+       "type": "DOUBLE",
+       "comment": "USD per unit of the invoicing currency (Treasury month-end)",
+       "nullable": true
+      },
+      {
+       "name": "cs_owner",
+       "type": "STRING",
+       "comment": "Customer Service owner",
+       "nullable": true
+      },
+      {
+       "name": "sales_rep",
+       "type": "STRING",
+       "comment": "Sales rep",
+       "nullable": true
+      },
+      {
+       "name": "country_manager",
+       "type": "STRING",
+       "comment": "Country manager",
+       "nullable": true
+      },
+      {
+       "name": "ltc_eligible",
+       "type": "BOOLEAN",
+       "comment": "May hold Long-Term Consignment stock",
+       "nullable": true
+      },
+      {
+       "name": "ltc_agreement_id",
+       "type": "STRING",
+       "comment": "The customer's LTC agreement (null when none)",
+       "nullable": true
+      },
+      {
+       "name": "ltc_agreement_status",
+       "type": "STRING",
+       "comment": "Active | Pending Signature | Expired (null when none)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "customer_number"
+     ],
+     "primary_key_source": "declared",
+     "domain": "customers",
+     "exists": true
+    },
+    {
+     "name": "silver_item",
+     "table": "silver.silver_item",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_item",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Conformed item dimension from JDE F4101 (one row per item).",
+     "row_count": 28,
+     "columns": [
+      {
+       "name": "item_short_number",
+       "type": "BIGINT",
+       "comment": "JDE short item number (IMITM)",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "Catalogue SKU (IMLITM)",
+       "nullable": true
+      },
+      {
+       "name": "item_description",
+       "type": "STRING",
+       "comment": "Description (IMDSC1)",
+       "nullable": true
+      },
+      {
+       "name": "franchise_code",
+       "type": "STRING",
+       "comment": "Franchise code (IMSRP1)",
+       "nullable": true
+      },
+      {
+       "name": "franchise",
+       "type": "STRING",
+       "comment": "Franchise name",
+       "nullable": true
+      },
+      {
+       "name": "product_line",
+       "type": "STRING",
+       "comment": "Product line (IMSRP2)",
+       "nullable": true
+      },
+      {
+       "name": "uom",
+       "type": "STRING",
+       "comment": "Unit of measure",
+       "nullable": true
+      },
+      {
+       "name": "consignable",
+       "type": "BOOLEAN",
+       "comment": "Stocked item that may be held on consignment (IMSTKT = S)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "item_short_number"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "silver_so_line",
+     "table": "silver.silver_so_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_so_line",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Conformed sales-order lines from JDE F4211: Julian dates decoded, status codes described, credit lines linked to the billed line they reverse (parsed from SDVR01).",
+     "row_count": 98,
+     "columns": [
+      {
+       "name": "so_line_key",
+       "type": "STRING",
+       "comment": "SDDOCO-SDDCTO-line (e.g. 41260123-SB-1)",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Order number (SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "so_type",
+       "type": "STRING",
+       "comment": "Order type (SDDCTO)",
+       "nullable": true
+      },
+      {
+       "name": "so_type_desc",
+       "type": "STRING",
+       "comment": "Order type described",
+       "nullable": true
+      },
+      {
+       "name": "line_number",
+       "type": "DECIMAL(7,3)",
+       "comment": "Line number as displayed (SDLNID / 1000)",
+       "nullable": true
+      },
+      {
+       "name": "branch_plant",
+       "type": "STRING",
+       "comment": "Branch plant (SDMCU)",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Sold-to (SDAN8)",
+       "nullable": true
+      },
+      {
+       "name": "order_date",
+       "type": "DATE",
+       "comment": "Order date (SDTRDJ decoded)",
+       "nullable": true
+      },
+      {
+       "name": "requested_date",
+       "type": "DATE",
+       "comment": "Requested / case date (SDDRQJ decoded)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_date",
+       "type": "DATE",
+       "comment": "Invoice date (SDIVD decoded; null = not invoiced)",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "SKU (SDLITM)",
+       "nullable": true
+      },
+      {
+       "name": "item_description",
+       "type": "STRING",
+       "comment": "Description (SDDSC1)",
+       "nullable": true
+      },
+      {
+       "name": "line_type",
+       "type": "STRING",
+       "comment": "Line type (SDLNTY)",
+       "nullable": true
+      },
+      {
+       "name": "last_status",
+       "type": "STRING",
+       "comment": "Last status code (SDLTTR)",
+       "nullable": true
+      },
+      {
+       "name": "next_status",
+       "type": "STRING",
+       "comment": "Next status code (SDNXTR)",
+       "nullable": true
+      },
+      {
+       "name": "status_desc",
+       "type": "STRING",
+       "comment": "Status described from the last status code",
+       "nullable": true
+      },
+      {
+       "name": "qty_ordered",
+       "type": "INT",
+       "comment": "Quantity ordered (SDUORG)",
+       "nullable": true
+      },
+      {
+       "name": "qty_shipped",
+       "type": "INT",
+       "comment": "Quantity shipped / billed (SDSOQS)",
+       "nullable": true
+      },
+      {
+       "name": "unit_price",
+       "type": "DOUBLE",
+       "comment": "Unit price (SDUPRC)",
+       "nullable": true
+      },
+      {
+       "name": "extended_price",
+       "type": "DOUBLE",
+       "comment": "Extended price (SDAEXP)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Currency (SDCRCD)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_number",
+       "type": "BIGINT",
+       "comment": "Invoice / credit memo document (SDDOC; null when 0)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_doc_type",
+       "type": "STRING",
+       "comment": "RI | RM (SDDCT)",
+       "nullable": true
+      },
+      {
+       "name": "reference",
+       "type": "STRING",
+       "comment": "SDVR01 reference",
+       "nullable": true
+      },
+      {
+       "name": "lot_number",
+       "type": "STRING",
+       "comment": "Lot (SDLOTN)",
+       "nullable": true
+      },
+      {
+       "name": "is_credit",
+       "type": "BOOLEAN",
+       "comment": "True for credit-order (CO) lines",
+       "nullable": true
+      },
+      {
+       "name": "credit_for_so_number",
+       "type": "BIGINT",
+       "comment": "For a credit line: the billed order it reverses",
+       "nullable": true
+      },
+      {
+       "name": "credit_for_line_number",
+       "type": "DECIMAL(7,3)",
+       "comment": "For a credit line: the billed line it reverses",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "so_line_key"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "silver_ar_document",
+     "table": "silver.silver_ar_document",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_ar_document",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Conformed AR documents from JDE F03B11 (invoices and credit memos) with USD amounts and days past due.",
+     "row_count": 82,
+     "columns": [
+      {
+       "name": "doc_key",
+       "type": "STRING",
+       "comment": "RPDOC-RPDCT-RPSFX",
+       "nullable": true
+      },
+      {
+       "name": "doc_number",
+       "type": "BIGINT",
+       "comment": "Document number (RPDOC)",
+       "nullable": true
+      },
+      {
+       "name": "doc_type",
+       "type": "STRING",
+       "comment": "RI | RM",
+       "nullable": true
+      },
+      {
+       "name": "doc_type_desc",
+       "type": "STRING",
+       "comment": "Invoice | Credit memo",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer (RPAN8)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_date",
+       "type": "DATE",
+       "comment": "Document date (RPDIVJ decoded)",
+       "nullable": true
+      },
+      {
+       "name": "due_date",
+       "type": "DATE",
+       "comment": "Due date (RPDDJ decoded)",
+       "nullable": true
+      },
+      {
+       "name": "gross_amount",
+       "type": "DOUBLE",
+       "comment": "Gross amount, document currency (RPAG)",
+       "nullable": true
+      },
+      {
+       "name": "open_amount",
+       "type": "DOUBLE",
+       "comment": "Open amount, document currency (RPAAP)",
+       "nullable": true
+      },
+      {
+       "name": "pay_status",
+       "type": "STRING",
+       "comment": "A | H | P (RPPST)",
+       "nullable": true
+      },
+      {
+       "name": "pay_status_desc",
+       "type": "STRING",
+       "comment": "Open | On hold (disputed) | Paid",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Currency (RPCRCD)",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Sales order that raised the document (RPSDOC)",
+       "nullable": true
+      },
+      {
+       "name": "so_type",
+       "type": "STRING",
+       "comment": "Sales order type (RPSDCT)",
+       "nullable": true
+      },
+      {
+       "name": "reference",
+       "type": "STRING",
+       "comment": "Reference (RPVR01)",
+       "nullable": true
+      },
+      {
+       "name": "remark",
+       "type": "STRING",
+       "comment": "Remark (RPRMK)",
+       "nullable": true
+      },
+      {
+       "name": "gross_amount_usd",
+       "type": "DOUBLE",
+       "comment": "Gross amount in USD",
+       "nullable": true
+      },
+      {
+       "name": "open_amount_usd",
+       "type": "DOUBLE",
+       "comment": "Open amount in USD",
+       "nullable": true
+      },
+      {
+       "name": "days_past_due",
+       "type": "INT",
+       "comment": "Days past the due date when still open (0 otherwise)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "doc_key"
+     ],
+     "primary_key_source": "declared",
+     "domain": "orders",
+     "exists": true
+    },
+    {
+     "name": "silver_consignment_stock",
+     "table": "silver.silver_consignment_stock",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_consignment_stock",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Consignment stock at customer sites from JDE F41021, with the customer parsed from the location (AN8.CONS).",
+     "row_count": 40,
+     "columns": [
+      {
+       "name": "stock_key",
+       "type": "STRING",
+       "comment": "LIITM-LIMCU-LILOCN-LILOTN",
+       "nullable": true
+      },
+      {
+       "name": "item_short_number",
+       "type": "BIGINT",
+       "comment": "Short item (LIITM)",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "SKU (LILITM)",
+       "nullable": true
+      },
+      {
+       "name": "branch_plant",
+       "type": "STRING",
+       "comment": "Consignment branch/plant (LIMCU)",
+       "nullable": true
+      },
+      {
+       "name": "location",
+       "type": "STRING",
+       "comment": "Location (LILOCN)",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer whose site holds the stock (parsed from LILOCN)",
+       "nullable": true
+      },
+      {
+       "name": "lot_number",
+       "type": "STRING",
+       "comment": "Lot (LILOTN)",
+       "nullable": true
+      },
+      {
+       "name": "on_hand_qty",
+       "type": "INT",
+       "comment": "On hand (LIPQOH)",
+       "nullable": true
+      },
+      {
+       "name": "hard_committed_qty",
+       "type": "INT",
+       "comment": "Hard committed (LIHCOM)",
+       "nullable": true
+      },
+      {
+       "name": "soft_committed_qty",
+       "type": "INT",
+       "comment": "Soft committed (LIPCOM)",
+       "nullable": true
+      },
+      {
+       "name": "available_qty",
+       "type": "INT",
+       "comment": "On hand - hard - soft committed",
+       "nullable": true
+      },
+      {
+       "name": "last_updated",
+       "type": "DATE",
+       "comment": "Last updated (LIUPMJ decoded)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "stock_key"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "silver_ltc_agreement_line",
+     "table": "silver.silver_ltc_agreement_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_ltc_agreement_line",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "LTC agreement lines joined to their agreement; flip lines resolve to the billed sales-order line they converted.",
+     "row_count": 41,
+     "columns": [
+      {
+       "name": "agreement_line_id",
+       "type": "STRING",
+       "comment": "Agreement line id",
+       "nullable": true
+      },
+      {
+       "name": "agreement_id",
+       "type": "STRING",
+       "comment": "Agreement id",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "Country",
+       "nullable": true
+      },
+      {
+       "name": "agreement_status",
+       "type": "STRING",
+       "comment": "Active | Pending Signature | Expired",
+       "nullable": true
+      },
+      {
+       "name": "start_date",
+       "type": "DATE",
+       "comment": "Agreement start",
+       "nullable": true
+      },
+      {
+       "name": "end_date",
+       "type": "DATE",
+       "comment": "Agreement end",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "SKU",
+       "nullable": true
+      },
+      {
+       "name": "agreed_par_qty",
+       "type": "INT",
+       "comment": "Par quantity",
+       "nullable": true
+      },
+      {
+       "name": "is_flip",
+       "type": "BOOLEAN",
+       "comment": "True when the line records an LTC flip of an unused billing line",
+       "nullable": true
+      },
+      {
+       "name": "source_so_line_key",
+       "type": "STRING",
+       "comment": "For a flip: the billed line (silver_so_line.so_line_key)",
+       "nullable": true
+      },
+      {
+       "name": "flipped_qty",
+       "type": "INT",
+       "comment": "For a flip: quantity converted",
+       "nullable": true
+      },
+      {
+       "name": "flip_date",
+       "type": "DATE",
+       "comment": "For a flip: flip date",
+       "nullable": true
+      },
+      {
+       "name": "flip_reference",
+       "type": "STRING",
+       "comment": "For a flip: reference",
+       "nullable": true
+      },
+      {
+       "name": "flip_within_term",
+       "type": "BOOLEAN",
+       "comment": "For a flip: the flip date falls inside the agreement term",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "agreement_line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "silver_unused_billing_line",
+     "table": "silver.silver_unused_billing_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_unused_billing_line",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Unused billing lines conformed: workbook duplicates removed (earliest flag wins), every line matched to its JDE F4211 line (JDE quantity is authoritative) and data-quality flags recorded.",
+     "row_count": 64,
+     "columns": [
+      {
+       "name": "line_id",
+       "type": "STRING",
+       "comment": "Canonical unused billing line id (the surviving workbook row id)",
+       "nullable": true
+      },
+      {
+       "name": "duplicate_row_ids",
+       "type": "STRING",
+       "comment": "Workbook row ids removed as duplicates of this line (';'-separated)",
+       "nullable": true
+      },
+      {
+       "name": "so_line_key",
+       "type": "STRING",
+       "comment": "Matched JDE line (silver_so_line.so_line_key)",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Sales order (SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "so_type",
+       "type": "STRING",
+       "comment": "Order type (SDDCTO)",
+       "nullable": true
+      },
+      {
+       "name": "line_number",
+       "type": "DECIMAL(7,3)",
+       "comment": "Line number",
+       "nullable": true
+      },
+      {
+       "name": "invoice_number",
+       "type": "BIGINT",
+       "comment": "Invoice (from JDE)",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "SKU",
+       "nullable": true
+      },
+      {
+       "name": "workbook_billed_qty",
+       "type": "INT",
+       "comment": "Billed qty typed in the workbook",
+       "nullable": true
+      },
+      {
+       "name": "billed_qty",
+       "type": "INT",
+       "comment": "Billed qty per JDE (SDSOQS) - authoritative",
+       "nullable": true
+      },
+      {
+       "name": "used_qty",
+       "type": "INT",
+       "comment": "Used qty per the customer's usage sheet",
+       "nullable": true
+      },
+      {
+       "name": "unit_price",
+       "type": "DOUBLE",
+       "comment": "Unit price (JDE SDUPRC)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Currency",
+       "nullable": true
+      },
+      {
+       "name": "reason_code",
+       "type": "STRING",
+       "comment": "Reason code",
+       "nullable": true
+      },
+      {
+       "name": "reason_text",
+       "type": "STRING",
+       "comment": "Reason explained",
+       "nullable": true
+      },
+      {
+       "name": "workbook_status",
+       "type": "STRING",
+       "comment": "Status as typed in the workbook",
+       "nullable": true
+      },
+      {
+       "name": "open_action",
+       "type": "STRING",
+       "comment": "Open action from the workbook",
+       "nullable": true
+      },
+      {
+       "name": "action_owner",
+       "type": "STRING",
+       "comment": "Owner of the next action",
+       "nullable": true
+      },
+      {
+       "name": "flagged_date",
+       "type": "DATE",
+       "comment": "Date flagged",
+       "nullable": true
+      },
+      {
+       "name": "flagged_by",
+       "type": "STRING",
+       "comment": "Who flagged it",
+       "nullable": true
+      },
+      {
+       "name": "workbook_ltc_flag",
+       "type": "BOOLEAN",
+       "comment": "Workbook claims an LTC flip",
+       "nullable": true
+      },
+      {
+       "name": "source_workbook",
+       "type": "STRING",
+       "comment": "Source workbook",
+       "nullable": true
+      },
+      {
+       "name": "dq_flags",
+       "type": "STRING",
+       "comment": "Data-quality flags (';'-separated): DUPLICATE_IN_WORKBOOK, WORKBOOK_QTY_MISMATCH",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "unused_billing",
+     "exists": true
+    },
+    {
+     "name": "silver_business_comment",
+     "table": "silver.silver_business_comment",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.silver_business_comment",
+     "schema": "silver",
+     "layer": "silver",
+     "comment": "Legacy Power Apps business comments mapped to the canonical unused billing line (duplicates folded in).",
+     "row_count": 70,
+     "columns": [
+      {
+       "name": "comment_id",
+       "type": "STRING",
+       "comment": "Power Apps comment id",
+       "nullable": true
+      },
+      {
+       "name": "line_id",
+       "type": "STRING",
+       "comment": "Canonical unused billing line id",
+       "nullable": true
+      },
+      {
+       "name": "comment_text",
+       "type": "STRING",
+       "comment": "Comment body",
+       "nullable": true
+      },
+      {
+       "name": "author_name",
+       "type": "STRING",
+       "comment": "Author",
+       "nullable": true
+      },
+      {
+       "name": "author_role",
+       "type": "STRING",
+       "comment": "Customer Service | Finance | Sales",
+       "nullable": true
+      },
+      {
+       "name": "category",
+       "type": "STRING",
+       "comment": "Category",
+       "nullable": true
+      },
+      {
+       "name": "created_at",
+       "type": "TIMESTAMP",
+       "comment": "Written at",
+       "nullable": true
+      },
+      {
+       "name": "source_app",
+       "type": "STRING",
+       "comment": "Lineage",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "comment_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "comments",
+     "exists": true
+    }
+   ]
+  },
+  {
+   "name": "gold",
+   "schema": "gold",
+   "layer": "gold",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "comment": "Gold layer of serverless_stable_bico5u_catalog.stryker_uc10_unused_billing",
+   "tables": [
+    {
+     "name": "gold_unused_billing_line",
+     "table": "gold.gold_unused_billing_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.gold_unused_billing_line",
+     "schema": "gold",
+     "layer": "gold",
+     "comment": "Unused billing line fact - one row per unused billing line with billed vs used quantity and value, USD exposure, ageing days and bucket (0-30, 31-60, 61-90, 90+ days since invoice), LTC flip flag and date, SO / invoice / credit references, status, open action and owner. Status at build time; the app holds the live workflow state (see gold_line_workflow_status).",
+     "row_count": 64,
+     "columns": [
+      {
+       "name": "line_id",
+       "type": "STRING",
+       "comment": "Unused billing line id (UB-26-nnnn)",
+       "nullable": true
+      },
+      {
+       "name": "so_number",
+       "type": "BIGINT",
+       "comment": "Sales order number (JDE SDDOCO)",
+       "nullable": true
+      },
+      {
+       "name": "so_type",
+       "type": "STRING",
+       "comment": "Order type: SB bill-only, SK kit billed on shipment, SO standard",
+       "nullable": true
+      },
+      {
+       "name": "so_line_number",
+       "type": "DECIMAL(7,3)",
+       "comment": "Sales order line number (1.000)",
+       "nullable": true
+      },
+      {
+       "name": "so_line_key",
+       "type": "STRING",
+       "comment": "SO line key (so_number-so_type-line)",
+       "nullable": true
+      },
+      {
+       "name": "order_date",
+       "type": "DATE",
+       "comment": "Order date",
+       "nullable": true
+      },
+      {
+       "name": "case_date",
+       "type": "DATE",
+       "comment": "Surgery / case date",
+       "nullable": true
+      },
+      {
+       "name": "invoice_number",
+       "type": "BIGINT",
+       "comment": "Invoice document number (JDE RPDOC)",
+       "nullable": true
+      },
+      {
+       "name": "invoice_date",
+       "type": "DATE",
+       "comment": "Invoice date - ageing counts from here",
+       "nullable": true
+      },
+      {
+       "name": "invoice_pay_status",
+       "type": "STRING",
+       "comment": "Invoice pay status: Open | On hold (disputed) | Paid",
+       "nullable": true
+      },
+      {
+       "name": "invoice_open_amount",
+       "type": "DOUBLE",
+       "comment": "Invoice open amount (document currency)",
+       "nullable": true
+      },
+      {
+       "name": "credit_order_number",
+       "type": "BIGINT",
+       "comment": "Credit order (CO) raised for the unused quantity, if any",
+       "nullable": true
+      },
+      {
+       "name": "credit_memo_number",
+       "type": "BIGINT",
+       "comment": "Posted credit memo (RM) number, if any",
+       "nullable": true
+      },
+      {
+       "name": "credit_status",
+       "type": "STRING",
+       "comment": "NONE | ENTERED (credit order not yet posted) | POSTED",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer address number (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "customer_name",
+       "type": "STRING",
+       "comment": "Customer name",
+       "nullable": true
+      },
+      {
+       "name": "customer_type",
+       "type": "STRING",
+       "comment": "Strategic Key Account | Key Account | Standard",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code (US, CA, GB, DE, AU, JP)",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name (United States, Canada, United Kingdom, Germany, Australia, Japan)",
+       "nullable": true
+      },
+      {
+       "name": "region",
+       "type": "STRING",
+       "comment": "North America | EMEA | APAC",
+       "nullable": true
+      },
+      {
+       "name": "sku",
+       "type": "STRING",
+       "comment": "Item SKU",
+       "nullable": true
+      },
+      {
+       "name": "item_description",
+       "type": "STRING",
+       "comment": "Item description",
+       "nullable": true
+      },
+      {
+       "name": "franchise",
+       "type": "STRING",
+       "comment": "Franchise (Joint Replacement, Trauma & Extremities, Spine, ...)",
+       "nullable": true
+      },
+      {
+       "name": "product_line",
+       "type": "STRING",
+       "comment": "Product line",
+       "nullable": true
+      },
+      {
+       "name": "billed_qty",
+       "type": "INT",
+       "comment": "Quantity billed (JDE)",
+       "nullable": true
+      },
+      {
+       "name": "used_qty",
+       "type": "INT",
+       "comment": "Quantity actually used",
+       "nullable": true
+      },
+      {
+       "name": "unused_qty",
+       "type": "INT",
+       "comment": "Billed minus used quantity",
+       "nullable": true
+      },
+      {
+       "name": "unit_price",
+       "type": "DOUBLE",
+       "comment": "Unit price (document currency)",
+       "nullable": true
+      },
+      {
+       "name": "currency_code",
+       "type": "STRING",
+       "comment": "Document currency",
+       "nullable": true
+      },
+      {
+       "name": "billed_value",
+       "type": "DOUBLE",
+       "comment": "Billed value (document currency)",
+       "nullable": true
+      },
+      {
+       "name": "used_value",
+       "type": "DOUBLE",
+       "comment": "Used value (document currency)",
+       "nullable": true
+      },
+      {
+       "name": "unused_value",
+       "type": "DOUBLE",
+       "comment": "Unused value (document currency)",
+       "nullable": true
+      },
+      {
+       "name": "usd_rate",
+       "type": "DOUBLE",
+       "comment": "USD per unit of the document currency",
+       "nullable": true
+      },
+      {
+       "name": "billed_value_usd",
+       "type": "DOUBLE",
+       "comment": "Billed value in USD",
+       "nullable": true
+      },
+      {
+       "name": "unused_value_usd",
+       "type": "DOUBLE",
+       "comment": "Unused value in USD (financial exposure of the line whatever its status)",
+       "nullable": true
+      },
+      {
+       "name": "open_exposure_usd",
+       "type": "DOUBLE",
+       "comment": "Unused value in USD while the line is unresolved, else 0",
+       "nullable": true
+      },
+      {
+       "name": "ageing_days",
+       "type": "INT",
+       "comment": "Days from invoice_date to as_of_date",
+       "nullable": true
+      },
+      {
+       "name": "ageing_bucket",
+       "type": "STRING",
+       "comment": "Ageing bucket: 0-30 | 31-60 | 61-90 | 90+ (days since invoice)",
+       "nullable": true
+      },
+      {
+       "name": "ageing_bucket_rank",
+       "type": "INT",
+       "comment": "1 (0-30) .. 4 (90+), for sorting",
+       "nullable": true
+      },
+      {
+       "name": "reason_code",
+       "type": "STRING",
+       "comment": "Why the billing is unused",
+       "nullable": true
+      },
+      {
+       "name": "reason_text",
+       "type": "STRING",
+       "comment": "Reason explained",
+       "nullable": true
+      },
+      {
+       "name": "status",
+       "type": "STRING",
+       "comment": "OPEN | IN_PROGRESS | PENDING_CREDIT | PENDING_APPROVAL (unresolved) or FLIPPED_TO_LTC | RESOLVED | WRITTEN_OFF | RECLASSIFIED (closed)",
+       "nullable": true
+      },
+      {
+       "name": "is_open",
+       "type": "BOOLEAN",
+       "comment": "True while the line is unresolved",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flip_flag",
+       "type": "BOOLEAN",
+       "comment": "True when the line was flipped to Long-Term Consignment (LTC)",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flip_date",
+       "type": "DATE",
+       "comment": "Date the line was flipped to LTC (null when not flipped)",
+       "nullable": true
+      },
+      {
+       "name": "ltc_agreement_id",
+       "type": "STRING",
+       "comment": "LTC agreement the line was flipped into, else the customer's agreement",
+       "nullable": true
+      },
+      {
+       "name": "ltc_agreement_status",
+       "type": "STRING",
+       "comment": "Status of that agreement",
+       "nullable": true
+      },
+      {
+       "name": "consignment_on_hand",
+       "type": "INT",
+       "comment": "Units of this SKU on hand in the customer's consignment location (F41021)",
+       "nullable": true
+      },
+      {
+       "name": "open_action",
+       "type": "STRING",
+       "comment": "Next action while unresolved",
+       "nullable": true
+      },
+      {
+       "name": "owner",
+       "type": "STRING",
+       "comment": "Customer Service owner of the line",
+       "nullable": true
+      },
+      {
+       "name": "sales_rep",
+       "type": "STRING",
+       "comment": "Sales rep",
+       "nullable": true
+      },
+      {
+       "name": "country_manager",
+       "type": "STRING",
+       "comment": "Country manager",
+       "nullable": true
+      },
+      {
+       "name": "flagged_date",
+       "type": "DATE",
+       "comment": "Date the line was flagged as unused billing",
+       "nullable": true
+      },
+      {
+       "name": "source_workbook",
+       "type": "STRING",
+       "comment": "Legacy workbook the line came from",
+       "nullable": true
+      },
+      {
+       "name": "dq_flags",
+       "type": "STRING",
+       "comment": "Data-quality flags (';'-separated)",
+       "nullable": true
+      },
+      {
+       "name": "as_of_date",
+       "type": "DATE",
+       "comment": "Snapshot date the ageing is computed at (build date)",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "unused_billing",
+     "exists": true
+    },
+    {
+     "name": "gold_customer_exposure",
+     "table": "gold.gold_customer_exposure",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.gold_customer_exposure",
+     "schema": "gold",
+     "layer": "gold",
+     "comment": "Unused billing roll-up per customer: open lines, USD exposure by ageing bucket, LTC flips and the oldest open line.",
+     "row_count": 30,
+     "columns": [
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "customer_name",
+       "type": "STRING",
+       "comment": "Customer name",
+       "nullable": true
+      },
+      {
+       "name": "customer_type",
+       "type": "STRING",
+       "comment": "Strategic Key Account | Key Account | Standard",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name",
+       "nullable": true
+      },
+      {
+       "name": "total_lines",
+       "type": "INT",
+       "comment": "All unused billing lines of the customer",
+       "nullable": true
+      },
+      {
+       "name": "open_lines",
+       "type": "INT",
+       "comment": "Unresolved lines",
+       "nullable": true
+      },
+      {
+       "name": "open_exposure_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure in USD",
+       "nullable": true
+      },
+      {
+       "name": "exposure_0_30_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 0-30 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_31_60_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 31-60 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_61_90_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 61-90 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_90_plus_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged more than 90 days",
+       "nullable": true
+      },
+      {
+       "name": "open_lines_90_plus",
+       "type": "INT",
+       "comment": "Open lines older than 90 days",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flipped_lines",
+       "type": "INT",
+       "comment": "Lines flipped to LTC",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flipped_value_usd",
+       "type": "DOUBLE",
+       "comment": "Unused value converted to LTC, USD",
+       "nullable": true
+      },
+      {
+       "name": "max_open_ageing_days",
+       "type": "INT",
+       "comment": "Age of the oldest open line",
+       "nullable": true
+      },
+      {
+       "name": "has_ltc_agreement",
+       "type": "BOOLEAN",
+       "comment": "Customer holds an LTC agreement",
+       "nullable": true
+      },
+      {
+       "name": "as_of_date",
+       "type": "DATE",
+       "comment": "Snapshot date",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "customer_number"
+     ],
+     "primary_key_source": "declared",
+     "domain": "customers",
+     "exists": true
+    },
+    {
+     "name": "gold_country_exposure",
+     "table": "gold.gold_country_exposure",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.gold_country_exposure",
+     "schema": "gold",
+     "layer": "gold",
+     "comment": "Unused billing roll-up per country: open lines and USD exposure by ageing bucket, LTC flips, resolutions.",
+     "row_count": 6,
+     "columns": [
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name",
+       "nullable": true
+      },
+      {
+       "name": "region",
+       "type": "STRING",
+       "comment": "Region",
+       "nullable": true
+      },
+      {
+       "name": "total_lines",
+       "type": "INT",
+       "comment": "All unused billing lines",
+       "nullable": true
+      },
+      {
+       "name": "open_lines",
+       "type": "INT",
+       "comment": "Unresolved lines",
+       "nullable": true
+      },
+      {
+       "name": "open_exposure_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure, USD",
+       "nullable": true
+      },
+      {
+       "name": "exposure_0_30_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 0-30 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_31_60_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 31-60 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_61_90_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged 61-90 days",
+       "nullable": true
+      },
+      {
+       "name": "exposure_90_plus_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure aged more than 90 days",
+       "nullable": true
+      },
+      {
+       "name": "open_lines_90_plus",
+       "type": "INT",
+       "comment": "Open lines older than 90 days",
+       "nullable": true
+      },
+      {
+       "name": "ltc_flipped_lines",
+       "type": "INT",
+       "comment": "Lines flipped to LTC",
+       "nullable": true
+      },
+      {
+       "name": "resolved_lines",
+       "type": "INT",
+       "comment": "Lines resolved by credit memo or usage confirmation",
+       "nullable": true
+      },
+      {
+       "name": "written_off_usd",
+       "type": "DOUBLE",
+       "comment": "Unused value written off, USD",
+       "nullable": true
+      },
+      {
+       "name": "strategic_key_account_exposure_usd",
+       "type": "DOUBLE",
+       "comment": "Open exposure at Strategic Key Accounts, USD",
+       "nullable": true
+      },
+      {
+       "name": "as_of_date",
+       "type": "DATE",
+       "comment": "Snapshot date",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "country_code"
+     ],
+     "primary_key_source": "declared",
+     "domain": "customers",
+     "exists": true
+    },
+    {
+     "name": "gold_ltc_flip_monthly",
+     "table": "gold.gold_ltc_flip_monthly",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.gold_ltc_flip_monthly",
+     "schema": "gold",
+     "layer": "gold",
+     "comment": "LTC flips per calendar month and country (trend): number of lines flipped, quantity and USD value.",
+     "row_count": 13,
+     "columns": [
+      {
+       "name": "flip_month",
+       "type": "DATE",
+       "comment": "First day of the month of the flip",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code",
+       "nullable": true
+      },
+      {
+       "name": "country_name",
+       "type": "STRING",
+       "comment": "Country name",
+       "nullable": true
+      },
+      {
+       "name": "flipped_lines",
+       "type": "INT",
+       "comment": "Lines flipped to LTC in the month",
+       "nullable": true
+      },
+      {
+       "name": "flipped_qty",
+       "type": "INT",
+       "comment": "Units flipped",
+       "nullable": true
+      },
+      {
+       "name": "flipped_value_usd",
+       "type": "DOUBLE",
+       "comment": "Unused value converted to consignment, USD",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "flip_month",
+      "country_code"
+     ],
+     "primary_key_source": "declared",
+     "domain": "ltc",
+     "exists": true
+    },
+    {
+     "name": "gold_line_workflow_status",
+     "table": "gold.gold_line_workflow_status",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc10_unused_billing.gold_line_workflow_status",
+     "schema": "gold",
+     "layer": "gold",
+     "comment": "Live workflow state of every unused billing line, published by the app from Lakebase (status, owner, recommended and Finance-confirmed priority, SLA). Seeded from the line fact at build time, then overwritten by the app after every workflow change so Genie answers current-status questions.",
+     "row_count": 64,
+     "columns": [
+      {
+       "name": "line_id",
+       "type": "STRING",
+       "comment": "Unused billing line id (gold_unused_billing_line.line_id)",
+       "nullable": true
+      },
+      {
+       "name": "country_code",
+       "type": "STRING",
+       "comment": "ISO country code",
+       "nullable": true
+      },
+      {
+       "name": "customer_number",
+       "type": "BIGINT",
+       "comment": "Customer (AN8)",
+       "nullable": true
+      },
+      {
+       "name": "status",
+       "type": "STRING",
+       "comment": "Current workflow status (OPEN, IN_PROGRESS, PENDING_CREDIT, PENDING_APPROVAL, FLIPPED_TO_LTC, RESOLVED, WRITTEN_OFF, RECLASSIFIED)",
+       "nullable": true
+      },
+      {
+       "name": "is_open",
+       "type": "BOOLEAN",
+       "comment": "Unresolved",
+       "nullable": true
+      },
+      {
+       "name": "owner",
+       "type": "STRING",
+       "comment": "Current owner",
+       "nullable": true
+      },
+      {
+       "name": "open_action",
+       "type": "STRING",
+       "comment": "Current open action",
+       "nullable": true
+      },
+      {
+       "name": "recommended_priority",
+       "type": "STRING",
+       "comment": "Rule-recommended priority P1..P4 (P1 highest)",
+       "nullable": true
+      },
+      {
+       "name": "priority_score",
+       "type": "INT",
+       "comment": "Explainable priority score 0-100 (value + ageing + customer type)",
+       "nullable": true
+      },
+      {
+       "name": "confirmed_priority",
+       "type": "STRING",
+       "comment": "Priority confirmed or overridden by the Finance Lead (null = not reviewed)",
+       "nullable": true
+      },
+      {
+       "name": "priority_review",
+       "type": "STRING",
+       "comment": "PENDING_REVIEW | CONFIRMED | OVERRIDDEN",
+       "nullable": true
+      },
+      {
+       "name": "sla_due_date",
+       "type": "DATE",
+       "comment": "Date the line must be resolved by (priority SLA from the flag date)",
+       "nullable": true
+      },
+      {
+       "name": "sla_breached",
+       "type": "BOOLEAN",
+       "comment": "Unresolved past its SLA due date",
+       "nullable": true
+      },
+      {
+       "name": "last_action_at",
+       "type": "TIMESTAMP",
+       "comment": "Last workflow change",
+       "nullable": true
+      },
+      {
+       "name": "published_at",
+       "type": "TIMESTAMP",
+       "comment": "When the app published this row",
+       "nullable": true
+      }
+     ],
+     "primary_key": [
+      "line_id"
+     ],
+     "primary_key_source": "declared",
+     "domain": "unused_billing",
+     "exists": true
+    }
+   ]
+  }
+ ],
+ "lakebase": {
+  "schema": "stryker_uc10_unused_billing",
+  "tier": "stryker-demo / production",
+  "tables": [
+   {
+    "name": "srv_line",
+    "full_name": "stryker_uc10_unused_billing.srv_line",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog gold_unused_billing_line (one row per unused billing line); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 64,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of gold_unused_billing_line"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The gold_unused_billing_line row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_customer",
+    "full_name": "stryker_uc10_unused_billing.srv_customer",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_customer (customer dimension); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 30,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_customer"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_customer row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_so_line",
+    "full_name": "stryker_uc10_unused_billing.srv_so_line",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_so_line (JDE F4211 order lines for the SO trace); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 98,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_so_line"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_so_line row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_ar_document",
+    "full_name": "stryker_uc10_unused_billing.srv_ar_document",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_ar_document (JDE F03B11 invoices and credit memos); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 82,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_ar_document"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_ar_document row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_consignment_stock",
+    "full_name": "stryker_uc10_unused_billing.srv_consignment_stock",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_consignment_stock (JDE F41021 consignment stock); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 40,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_consignment_stock"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_consignment_stock row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_ltc_agreement_line",
+    "full_name": "stryker_uc10_unused_billing.srv_ltc_agreement_line",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_ltc_agreement_line (LTC agreement lines and flips); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 41,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_ltc_agreement_line"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_ltc_agreement_line row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "srv_business_comment",
+    "full_name": "stryker_uc10_unused_billing.srv_business_comment",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Serving cache of Unity Catalog silver_business_comment (legacy Power Apps comments, read-only history); refreshed from the warehouse at startup and after a rebuild so reads are fast and survive a stopped warehouse. Payload = the UC row.",
+    "row_count": 70,
+    "primary_key": [
+     "pk"
+    ],
+    "columns": [
+     {
+      "name": "pk",
+      "type": "text",
+      "nullable": false,
+      "comment": "Primary key of silver_business_comment"
+     },
+     {
+      "name": "row",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "The silver_business_comment row as JSON"
+     },
+     {
+      "name": "refreshed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When the row was copied from Unity Catalog"
+     }
+    ],
+    "domain": "lb_serving"
+   },
+   {
+    "name": "app_user_role",
+    "full_name": "stryker_uc10_unused_billing.app_user_role",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Role grants made inside the app (one row per user and role). Country Managers and any role with countries set see only those countries; enforced server-side on every read and write.",
+    "row_count": 1,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Grant id"
+     },
+     {
+      "name": "email",
+      "type": "text",
+      "nullable": false,
+      "comment": "User e-mail (lower case) as forwarded by Databricks Apps"
+     },
+     {
+      "name": "role",
+      "type": "text",
+      "nullable": false,
+      "comment": "CUSTOMER_SERVICE | FINANCE | FINANCE_LEAD | SALES | COUNTRY_MANAGER | ADMIN"
+     },
+     {
+      "name": "countries",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Country scope (ISO codes); empty = all countries"
+     },
+     {
+      "name": "display_name",
+      "type": "text",
+      "nullable": true,
+      "comment": "Display name"
+     },
+     {
+      "name": "granted_by",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who granted it ('bootstrap' for deploy-time admins)"
+     },
+     {
+      "name": "granted_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     }
+    ],
+    "domain": "lb_access"
+   },
+   {
+    "name": "role_audit",
+    "full_name": "stryker_uc10_unused_billing.role_audit",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Audit of every role grant and revoke (including bootstrap admins).",
+    "row_count": 1,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Audit id"
+     },
+     {
+      "name": "at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who made the change"
+     },
+     {
+      "name": "action",
+      "type": "text",
+      "nullable": false,
+      "comment": "GRANT | REVOKE | BOOTSTRAP"
+     },
+     {
+      "name": "email",
+      "type": "text",
+      "nullable": false,
+      "comment": "User affected"
+     },
+     {
+      "name": "role",
+      "type": "text",
+      "nullable": false,
+      "comment": "Role"
+     },
+     {
+      "name": "countries",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Country scope"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true,
+      "comment": "Why"
+     }
+    ],
+    "domain": "lb_access"
+   },
+   {
+    "name": "line_state",
+    "full_name": "stryker_uc10_unused_billing.line_state",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Live workflow state of each unused billing line (the app is the system of record once seeded from gold). version is bumped on every change (optimistic concurrency).",
+    "row_count": 64,
+    "primary_key": [
+     "line_id"
+    ],
+    "columns": [
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Unused billing line id (gold_unused_billing_line.line_id)"
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false,
+      "comment": "OPEN | IN_PROGRESS | PENDING_CREDIT | PENDING_APPROVAL | FLIPPED_TO_LTC | RESOLVED | WRITTEN_OFF | RECLASSIFIED"
+     },
+     {
+      "name": "owner",
+      "type": "text",
+      "nullable": true,
+      "comment": "Owner (person name or app user e-mail)"
+     },
+     {
+      "name": "open_action",
+      "type": "text",
+      "nullable": true,
+      "comment": "Next open action"
+     },
+     {
+      "name": "flagged_date",
+      "type": "date",
+      "nullable": false,
+      "comment": "Date flagged (SLA clock starts here)"
+     },
+     {
+      "name": "assigned_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "comment": "When the current owner was assigned"
+     },
+     {
+      "name": "resolution_type",
+      "type": "text",
+      "nullable": true,
+      "comment": "CREDIT_ISSUED | USAGE_CONFIRMED | REBILLED | LTC_FLIP | WRITE_OFF | RECLASSIFICATION"
+     },
+     {
+      "name": "resolution_note",
+      "type": "text",
+      "nullable": true,
+      "comment": "Resolution reference / note"
+     },
+     {
+      "name": "resolved_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "comment": "When the line was closed"
+     },
+     {
+      "name": "used_qty_override",
+      "type": "integer",
+      "nullable": true,
+      "comment": "Used quantity corrected by a controlled manual update (null = JDE / workbook value)"
+     },
+     {
+      "name": "ltc_flip_date",
+      "type": "date",
+      "nullable": true,
+      "comment": "LTC flip recorded in the app (manual update when JDE / the agreement is not updated yet)"
+     },
+     {
+      "name": "ltc_agreement_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Agreement the line was flipped into (app-recorded flips)"
+     },
+     {
+      "name": "credit_reference",
+      "type": "text",
+      "nullable": true,
+      "comment": "Credit memo / RMA reference recorded manually"
+     },
+     {
+      "name": "version",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Optimistic-concurrency version"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "Last change"
+     },
+     {
+      "name": "updated_by",
+      "type": "text",
+      "nullable": true,
+      "comment": "Who made the last change"
+     }
+    ],
+    "domain": "lb_workflow"
+   },
+   {
+    "name": "policy_version",
+    "full_name": "stryker_uc10_unused_billing.policy_version",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Versioned, governed business rules: priority scoring weights and bands, SLA days per priority and approval thresholds. Exactly one active version; every edit creates a new version.",
+    "row_count": 1,
+    "primary_key": [
+     "version"
+    ],
+    "columns": [
+     {
+      "name": "version",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Policy version"
+     },
+     {
+      "name": "doc",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "Policy document (weights, bands, SLA days, approval thresholds)"
+     },
+     {
+      "name": "active",
+      "type": "boolean",
+      "nullable": false,
+      "comment": "The version in force"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": false,
+      "comment": "Why it changed"
+     },
+     {
+      "name": "created_by",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     }
+    ],
+    "domain": "lb_priority"
+   },
+   {
+    "name": "priority_recommendation",
+    "full_name": "stryker_uc10_unused_billing.priority_recommendation",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Current rule-based priority recommendation per open line with its explanation (points per factor). Recomputed on startup, after policy changes and on demand.",
+    "row_count": 40,
+    "primary_key": [
+     "line_id"
+    ],
+    "columns": [
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Line"
+     },
+     {
+      "name": "policy_version",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Policy used"
+     },
+     {
+      "name": "score",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Score 0-100"
+     },
+     {
+      "name": "priority",
+      "type": "text",
+      "nullable": false,
+      "comment": "P1 | P2 | P3 | P4"
+     },
+     {
+      "name": "factors",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "Explanation: value, ageing and customer-type points"
+     },
+     {
+      "name": "computed_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     }
+    ],
+    "domain": "lb_priority"
+   },
+   {
+    "name": "priority_decision",
+    "full_name": "stryker_uc10_unused_billing.priority_decision",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Finance Lead review history of recommended priorities (append-only): confirm or override with a reason. The latest row per line is the confirmed priority.",
+    "row_count": 8,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Decision id"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Line"
+     },
+     {
+      "name": "recommended_priority",
+      "type": "text",
+      "nullable": false,
+      "comment": "What the rule recommended"
+     },
+     {
+      "name": "recommended_score",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Its score"
+     },
+     {
+      "name": "decision",
+      "type": "text",
+      "nullable": false,
+      "comment": "CONFIRMED | OVERRIDDEN"
+     },
+     {
+      "name": "final_priority",
+      "type": "text",
+      "nullable": false,
+      "comment": "Priority in force after the review"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true,
+      "comment": "Reason (mandatory for an override)"
+     },
+     {
+      "name": "policy_version",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Policy version of the recommendation"
+     },
+     {
+      "name": "decided_by",
+      "type": "text",
+      "nullable": false,
+      "comment": "Finance Lead"
+     },
+     {
+      "name": "decided_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     }
+    ],
+    "domain": "lb_priority"
+   },
+   {
+    "name": "line_comment",
+    "full_name": "stryker_uc10_unused_billing.line_comment",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Threaded business comments written in the app (replaces the Power Apps write-back; the legacy comments stay read-only in UC and are merged into each thread).",
+    "row_count": 9,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Comment id"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Line"
+     },
+     {
+      "name": "parent_id",
+      "type": "bigint",
+      "nullable": true,
+      "comment": "Parent comment (reply threading)"
+     },
+     {
+      "name": "body",
+      "type": "text",
+      "nullable": false,
+      "comment": "Comment"
+     },
+     {
+      "name": "author",
+      "type": "text",
+      "nullable": false,
+      "comment": "Author e-mail or name"
+     },
+     {
+      "name": "author_role",
+      "type": "text",
+      "nullable": false,
+      "comment": "Role the author acted in"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     }
+    ],
+    "domain": "lb_workflow"
+   },
+   {
+    "name": "approval_request",
+    "full_name": "stryker_uc10_unused_billing.approval_request",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Maker-checker approvals for write-offs, reclassifications and large manual adjustments. Steps follow the USD thresholds of the active policy; the maker can never approve.",
+    "row_count": 8,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Request id"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Line"
+     },
+     {
+      "name": "request_type",
+      "type": "text",
+      "nullable": false,
+      "comment": "WRITE_OFF | RECLASSIFICATION | MANUAL_ADJUSTMENT"
+     },
+     {
+      "name": "amount_usd",
+      "type": "numeric(14,2)",
+      "nullable": false,
+      "comment": "USD value at stake"
+     },
+     {
+      "name": "payload",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "Type-specific details (reclass target, new used qty, previous status)"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": false,
+      "comment": "Maker's justification"
+     },
+     {
+      "name": "requested_by",
+      "type": "text",
+      "nullable": false,
+      "comment": "Maker (identity, incl. demo persona)"
+     },
+     {
+      "name": "requested_role",
+      "type": "text",
+      "nullable": false,
+      "comment": "Maker's role"
+     },
+     {
+      "name": "requested_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     },
+     {
+      "name": "steps",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Approver roles in order (e.g. {FINANCE_LEAD,COUNTRY_MANAGER})"
+     },
+     {
+      "name": "current_step",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Index of the next step to decide"
+     },
+     {
+      "name": "decisions",
+      "type": "jsonb",
+      "nullable": false,
+      "comment": "Decisions so far: step, role, by, at, decision, note"
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false,
+      "comment": "PENDING | APPROVED | REJECTED | CANCELLED"
+     },
+     {
+      "name": "version",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Optimistic-concurrency version"
+     },
+     {
+      "name": "decided_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "comment": "Final decision time"
+     }
+    ],
+    "domain": "lb_approvals"
+   },
+   {
+    "name": "manual_update",
+    "full_name": "stryker_uc10_unused_billing.manual_update",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Controlled manual updates where a system integration is unavailable (used quantity, credit reference, invoice reference, LTC flip): allow-listed fields, reason mandatory, value bounds checked; large exposure changes go through approval.",
+    "row_count": 2,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Update id"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Line"
+     },
+     {
+      "name": "field",
+      "type": "text",
+      "nullable": false,
+      "comment": "used_qty | credit_reference | invoice_reference | ltc_flip"
+     },
+     {
+      "name": "old_value",
+      "type": "text",
+      "nullable": true,
+      "comment": "Value before"
+     },
+     {
+      "name": "new_value",
+      "type": "text",
+      "nullable": false,
+      "comment": "Value after"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": false,
+      "comment": "Why the manual update is needed"
+     },
+     {
+      "name": "evidence",
+      "type": "text",
+      "nullable": true,
+      "comment": "Evidence reference (usage sheet, e-mail, ticket)"
+     },
+     {
+      "name": "submitted_by",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who"
+     },
+     {
+      "name": "submitted_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false,
+      "comment": "APPLIED | PENDING_APPROVAL | REJECTED"
+     },
+     {
+      "name": "approval_request_id",
+      "type": "bigint",
+      "nullable": true,
+      "comment": "Approval request when one was required"
+     }
+    ],
+    "domain": "lb_workflow"
+   },
+   {
+    "name": "change_history",
+    "full_name": "stryker_uc10_unused_billing.change_history",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Complete, append-only change history of every workflow change (status, owner, priority, comments, approvals, manual updates, policy and rule edits).",
+    "row_count": 34,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Event id"
+     },
+     {
+      "name": "at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When"
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who (e-mail; 'as ROLE' when an admin acted through View-as)"
+     },
+     {
+      "name": "actor_role",
+      "type": "text",
+      "nullable": false,
+      "comment": "Role acted in"
+     },
+     {
+      "name": "entity_type",
+      "type": "text",
+      "nullable": false,
+      "comment": "line | approval | priority | comment | manual_update | policy | rule | role"
+     },
+     {
+      "name": "entity_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Entity id"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Line affected (when any)"
+     },
+     {
+      "name": "action",
+      "type": "text",
+      "nullable": false,
+      "comment": "What happened"
+     },
+     {
+      "name": "field",
+      "type": "text",
+      "nullable": true,
+      "comment": "Field changed"
+     },
+     {
+      "name": "old_value",
+      "type": "text",
+      "nullable": true,
+      "comment": "Before"
+     },
+     {
+      "name": "new_value",
+      "type": "text",
+      "nullable": true,
+      "comment": "After"
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true,
+      "comment": "Reason / note"
+     }
+    ],
+    "domain": "lb_workflow"
+   },
+   {
+    "name": "notification_rule",
+    "full_name": "stryker_uc10_unused_billing.notification_rule",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Reminder and escalation rules (SLA / age thresholds) evaluated by the notification sweep against real timestamps.",
+    "row_count": 6,
+    "primary_key": [
+     "rule_id"
+    ],
+    "columns": [
+     {
+      "name": "rule_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Rule id"
+     },
+     {
+      "name": "name",
+      "type": "text",
+      "nullable": false,
+      "comment": "Rule name"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "nullable": false,
+      "comment": "What fires it"
+     },
+     {
+      "name": "kind",
+      "type": "text",
+      "nullable": false,
+      "comment": "REMINDER | ESCALATION"
+     },
+     {
+      "name": "entity",
+      "type": "text",
+      "nullable": false,
+      "comment": "LINE | APPROVAL | PRIORITY_REVIEW"
+     },
+     {
+      "name": "level",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Escalation level (higher wins; one message per line per level)"
+     },
+     {
+      "name": "threshold_days",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Days past the SLA due date / since request"
+     },
+     {
+      "name": "recipients",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Recipient roles (OWNER, FINANCE, FINANCE_LEAD, COUNTRY_MANAGER ...)"
+     },
+     {
+      "name": "channels",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "EMAIL and/or TEAMS"
+     },
+     {
+      "name": "active",
+      "type": "boolean",
+      "nullable": false,
+      "comment": "Enabled"
+     },
+     {
+      "name": "updated_by",
+      "type": "text",
+      "nullable": true,
+      "comment": "Last editor"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "Last edit"
+     }
+    ],
+    "domain": "lb_notifications"
+   },
+   {
+    "name": "notification_outbox",
+    "full_name": "stryker_uc10_unused_billing.notification_outbox",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Notification outbox: every reminder / escalation / approval message. Sent through the Teams webhook or SMTP adapter when configured, otherwise recorded as SIMULATED.",
+    "row_count": 32,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Message id"
+     },
+     {
+      "name": "rule_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Rule that fired (null for workflow messages)"
+     },
+     {
+      "name": "dedupe_key",
+      "type": "text",
+      "nullable": false,
+      "comment": "Idempotency key (rule + entity + level / day)"
+     },
+     {
+      "name": "kind",
+      "type": "text",
+      "nullable": false,
+      "comment": "REMINDER | ESCALATION | APPROVAL_REQUEST | DIGEST | ASSIGNMENT"
+     },
+     {
+      "name": "channels",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "EMAIL / TEAMS"
+     },
+     {
+      "name": "recipients",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Resolved recipients (people, app users, role mailboxes)"
+     },
+     {
+      "name": "subject",
+      "type": "text",
+      "nullable": false,
+      "comment": "Subject / card title"
+     },
+     {
+      "name": "body",
+      "type": "text",
+      "nullable": false,
+      "comment": "Message body"
+     },
+     {
+      "name": "line_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Line (when any)"
+     },
+     {
+      "name": "entity_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Entity (approval id ...)"
+     },
+     {
+      "name": "country_code",
+      "type": "text",
+      "nullable": true,
+      "comment": "Country of the entity (scoping)"
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false,
+      "comment": "QUEUED | SENT | SIMULATED | FAILED"
+     },
+     {
+      "name": "attempts",
+      "type": "integer",
+      "nullable": false,
+      "comment": "Delivery attempts"
+     },
+     {
+      "name": "error",
+      "type": "text",
+      "nullable": true,
+      "comment": "Last delivery error"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "When queued"
+     },
+     {
+      "name": "sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "comment": "When delivered / simulated"
+     }
+    ],
+    "domain": "lb_notifications"
+   },
+   {
+    "name": "genie_turn",
+    "full_name": "stryker_uc10_unused_billing.genie_turn",
+    "schema": "stryker_uc10_unused_billing",
+    "store": "lakebase",
+    "comment": "Ask-Genie questions and answers per user (conversation and message ids, generated SQL, rows actually shown and where they came from). Persisted so a reload resumes polling.",
+    "row_count": 0,
+    "primary_key": [
+     "id"
+    ],
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint",
+      "nullable": false,
+      "comment": "Turn id"
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false,
+      "comment": "Who asked"
+     },
+     {
+      "name": "scope_countries",
+      "type": "text[]",
+      "nullable": false,
+      "comment": "Country scope enforced on the rows"
+     },
+     {
+      "name": "question",
+      "type": "text",
+      "nullable": false,
+      "comment": "Question"
+     },
+     {
+      "name": "space_id",
+      "type": "text",
+      "nullable": false,
+      "comment": "Genie space"
+     },
+     {
+      "name": "conversation_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Genie conversation id"
+     },
+     {
+      "name": "message_id",
+      "type": "text",
+      "nullable": true,
+      "comment": "Genie message id"
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false,
+      "comment": "SUBMITTED | RUNNING | COMPLETED | FAILED"
+     },
+     {
+      "name": "answer_text",
+      "type": "text",
+      "nullable": true,
+      "comment": "Genie's text answer (hidden for country-scoped users)"
+     },
+     {
+      "name": "sql",
+      "type": "text",
+      "nullable": true,
+      "comment": "SQL Genie generated"
+     },
+     {
+      "name": "executed_sql",
+      "type": "text",
+      "nullable": true,
+      "comment": "SQL actually executed for the rows (scope-rewritten when needed)"
+     },
+     {
+      "name": "columns",
+      "type": "jsonb",
+      "nullable": true,
+      "comment": "Result columns"
+     },
+     {
+      "name": "rows",
+      "type": "jsonb",
+      "nullable": true,
+      "comment": "Result rows shown (max 200)"
+     },
+     {
+      "name": "row_count",
+      "type": "integer",
+      "nullable": true,
+      "comment": "Rows"
+     },
+     {
+      "name": "source",
+      "type": "text",
+      "nullable": true,
+      "comment": "genie (Genie result) | warehouse (Genie SQL re-run) | none"
+     },
+     {
+      "name": "error",
+      "type": "text",
+      "nullable": true,
+      "comment": "Error"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false,
+      "comment": "Asked at"
+     },
+     {
+      "name": "completed_at",
+      "type": "timestamp with time zone",
+      "nullable": true,
+      "comment": "Answered at"
+     }
+    ],
+    "domain": "lb_genie"
+   }
+  ]
+ },
+ "domains": [
+  {
+   "id": "unused_billing",
+   "name": "Unused billing lines",
+   "summary": "The flagged lines from the legacy workbooks, conformed against JDE, and the gold fact with ageing, exposure, LTC flip and live workflow status.",
+   "tables": [
+    "bronze.bronze_unused_billing_lines",
+    "silver.silver_unused_billing_line",
+    "gold.gold_unused_billing_line",
+    "gold.gold_line_workflow_status"
+   ]
+  },
+  {
+   "id": "customers",
+   "name": "Customers & exposure",
+   "summary": "Customer Master with customer type and country, FX, and the customer / country exposure roll-ups.",
+   "tables": [
+    "bronze.bronze_customer_master",
+    "bronze.bronze_ref_fx_rates",
+    "silver.silver_customer",
+    "gold.gold_customer_exposure",
+    "gold.gold_country_exposure"
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "JDE orders & invoices",
+   "summary": "JDE F4211 sales-order lines, F03B11 invoices / credit memos, F4101 items and the order-management Sales Order History.",
+   "tables": [
+    "bronze.bronze_jde_f4211_sales_order_detail",
+    "bronze.bronze_sales_order_history",
+    "bronze.bronze_jde_f03b11_customer_ledger",
+    "bronze.bronze_jde_f4101_item_master",
+    "silver.silver_so_line",
+    "silver.silver_ar_document",
+    "silver.silver_item"
+   ]
+  },
+  {
+   "id": "ltc",
+   "name": "LTC consignment",
+   "summary": "Long-Term Consignment agreements and flips, consignment stock at customer locations (F41021) and the monthly flip trend.",
+   "tables": [
+    "bronze.bronze_ltc_consignment_agreements",
+    "bronze.bronze_ltc_agreement_lines",
+    "bronze.bronze_jde_f41021_item_location",
+    "silver.silver_ltc_agreement_line",
+    "silver.silver_consignment_stock",
+    "gold.gold_ltc_flip_monthly"
+   ]
+  },
+  {
+   "id": "comments",
+   "name": "Business comments",
+   "summary": "Legacy Power Apps write-back comments (read-only history) and the app's threaded comments that replace them.",
+   "tables": [
+    "bronze.bronze_business_comments",
+    "silver.silver_business_comment"
+   ]
+  },
+  {
+   "id": "lb_workflow",
+   "name": "Workflow & change history",
+   "summary": "Live line state, manual updates, comments and the append-only change history.",
+   "tables": [
+    "stryker_uc10_unused_billing.line_state",
+    "stryker_uc10_unused_billing.line_comment",
+    "stryker_uc10_unused_billing.manual_update",
+    "stryker_uc10_unused_billing.change_history"
+   ]
+  },
+  {
+   "id": "lb_priority",
+   "name": "Priority governance",
+   "summary": "Versioned policy, rule recommendations and Finance Lead decisions.",
+   "tables": [
+    "stryker_uc10_unused_billing.policy_version",
+    "stryker_uc10_unused_billing.priority_recommendation",
+    "stryker_uc10_unused_billing.priority_decision"
+   ]
+  },
+  {
+   "id": "lb_approvals",
+   "name": "Approvals (maker-checker)",
+   "summary": "Write-off, reclassification and manual-adjustment requests.",
+   "tables": [
+    "stryker_uc10_unused_billing.approval_request"
+   ]
+  },
+  {
+   "id": "lb_notifications",
+   "name": "Reminders & escalations",
+   "summary": "SLA / age rules and the notification outbox.",
+   "tables": [
+    "stryker_uc10_unused_billing.notification_rule",
+    "stryker_uc10_unused_billing.notification_outbox"
+   ]
+  },
+  {
+   "id": "lb_access",
+   "name": "Roles & access",
+   "summary": "In-app role grants with country scope, and their audit.",
+   "tables": [
+    "stryker_uc10_unused_billing.app_user_role",
+    "stryker_uc10_unused_billing.role_audit"
+   ]
+  },
+  {
+   "id": "lb_serving",
+   "name": "Serving cache",
+   "summary": "Lakebase copies of the UC datasets the app reads first.",
+   "tables": [
+    "stryker_uc10_unused_billing.srv_line",
+    "stryker_uc10_unused_billing.srv_customer",
+    "stryker_uc10_unused_billing.srv_so_line",
+    "stryker_uc10_unused_billing.srv_ar_document",
+    "stryker_uc10_unused_billing.srv_consignment_stock",
+    "stryker_uc10_unused_billing.srv_ltc_agreement_line",
+    "stryker_uc10_unused_billing.srv_business_comment"
+   ]
+  },
+  {
+   "id": "lb_genie",
+   "name": "Ask Genie",
+   "summary": "Persisted questions, generated SQL and the rows shown.",
+   "tables": [
+    "stryker_uc10_unused_billing.genie_turn"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "rel-01",
+   "from": "bronze.bronze_unused_billing_lines.customer_number",
+   "to": "bronze.bronze_customer_master.customer_number",
+   "label": "flagged for",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-02",
+   "from": "bronze.bronze_unused_billing_lines.so_number",
+   "to": "bronze.bronze_jde_f4211_sales_order_detail.SDDOCO",
+   "label": "flags an F4211 line",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-03",
+   "from": "bronze.bronze_unused_billing_lines.item_number",
+   "to": "bronze.bronze_jde_f4101_item_master.IMLITM",
+   "label": "item",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-04",
+   "from": "bronze.bronze_jde_f4211_sales_order_detail.SDDOCO",
+   "to": "bronze.bronze_sales_order_history.so_number",
+   "label": "order header",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-05",
+   "from": "bronze.bronze_jde_f4211_sales_order_detail.SDAN8",
+   "to": "bronze.bronze_customer_master.customer_number",
+   "label": "sold-to",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-06",
+   "from": "bronze.bronze_jde_f4211_sales_order_detail.SDITM",
+   "to": "bronze.bronze_jde_f4101_item_master.IMITM",
+   "label": "item",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-07",
+   "from": "bronze.bronze_jde_f4211_sales_order_detail.SDDOC",
+   "to": "bronze.bronze_jde_f03b11_customer_ledger.RPDOC",
+   "label": "invoiced on",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-08",
+   "from": "bronze.bronze_jde_f03b11_customer_ledger.RPAN8",
+   "to": "bronze.bronze_customer_master.customer_number",
+   "label": "billed to",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-09",
+   "from": "bronze.bronze_jde_f41021_item_location.LIITM",
+   "to": "bronze.bronze_jde_f4101_item_master.IMITM",
+   "label": "stock of",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-10",
+   "from": "bronze.bronze_ltc_agreement_lines.agreement_id",
+   "to": "bronze.bronze_ltc_consignment_agreements.agreement_id",
+   "label": "schedule of",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-11",
+   "from": "bronze.bronze_ltc_consignment_agreements.customer_number",
+   "to": "bronze.bronze_customer_master.customer_number",
+   "label": "held by",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-12",
+   "from": "bronze.bronze_business_comments.ub_line_id",
+   "to": "bronze.bronze_unused_billing_lines.ub_line_id",
+   "label": "comment on",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-13",
+   "from": "bronze.bronze_customer_master.currency_code",
+   "to": "bronze.bronze_ref_fx_rates.currency_code",
+   "label": "rate",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-14",
+   "from": "silver.silver_unused_billing_line.so_line_key",
+   "to": "silver.silver_so_line.so_line_key",
+   "label": "matched JDE line",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-15",
+   "from": "silver.silver_unused_billing_line.customer_number",
+   "to": "silver.silver_customer.customer_number",
+   "label": "customer",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-16",
+   "from": "silver.silver_so_line.customer_number",
+   "to": "silver.silver_customer.customer_number",
+   "label": "sold-to",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-17",
+   "from": "silver.silver_so_line.invoice_number",
+   "to": "silver.silver_ar_document.doc_number",
+   "label": "AR document",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-18",
+   "from": "silver.silver_consignment_stock.customer_number",
+   "to": "silver.silver_customer.customer_number",
+   "label": "at site of",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-19",
+   "from": "silver.silver_consignment_stock.item_short_number",
+   "to": "silver.silver_item.item_short_number",
+   "label": "stock of",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-20",
+   "from": "silver.silver_ltc_agreement_line.source_so_line_key",
+   "to": "silver.silver_so_line.so_line_key",
+   "label": "flipped line",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-21",
+   "from": "silver.silver_business_comment.line_id",
+   "to": "silver.silver_unused_billing_line.line_id",
+   "label": "comment on",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-22",
+   "from": "gold.gold_unused_billing_line.line_id",
+   "to": "silver.silver_unused_billing_line.line_id",
+   "label": "built from",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-23",
+   "from": "gold.gold_unused_billing_line.customer_number",
+   "to": "gold.gold_customer_exposure.customer_number",
+   "label": "rolls up to",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-24",
+   "from": "gold.gold_unused_billing_line.country_code",
+   "to": "gold.gold_country_exposure.country_code",
+   "label": "rolls up to",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-25",
+   "from": "gold.gold_ltc_flip_monthly.country_code",
+   "to": "gold.gold_country_exposure.country_code",
+   "label": "country",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-26",
+   "from": "gold.gold_line_workflow_status.line_id",
+   "to": "gold.gold_unused_billing_line.line_id",
+   "label": "live state of",
+   "kind": "medallion",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-01",
+   "from": "stryker_uc10_unused_billing.line_state.line_id",
+   "to": "gold.gold_unused_billing_line.line_id",
+   "label": "live state of",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-02",
+   "from": "stryker_uc10_unused_billing.priority_recommendation.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "recommendation for",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-03",
+   "from": "stryker_uc10_unused_billing.priority_decision.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "review of",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-04",
+   "from": "stryker_uc10_unused_billing.priority_decision.policy_version",
+   "to": "stryker_uc10_unused_billing.policy_version.version",
+   "label": "under policy",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-05",
+   "from": "stryker_uc10_unused_billing.priority_recommendation.policy_version",
+   "to": "stryker_uc10_unused_billing.policy_version.version",
+   "label": "scored with",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-06",
+   "from": "stryker_uc10_unused_billing.line_comment.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "comment on",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-07",
+   "from": "stryker_uc10_unused_billing.line_comment.parent_id",
+   "to": "stryker_uc10_unused_billing.line_comment.id",
+   "label": "reply to",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-08",
+   "from": "stryker_uc10_unused_billing.approval_request.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "approval for",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-09",
+   "from": "stryker_uc10_unused_billing.manual_update.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "update of",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-10",
+   "from": "stryker_uc10_unused_billing.manual_update.approval_request_id",
+   "to": "stryker_uc10_unused_billing.approval_request.id",
+   "label": "approved by",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-11",
+   "from": "stryker_uc10_unused_billing.change_history.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "history of",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-12",
+   "from": "stryker_uc10_unused_billing.notification_outbox.rule_id",
+   "to": "stryker_uc10_unused_billing.notification_rule.rule_id",
+   "label": "fired by",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-13",
+   "from": "stryker_uc10_unused_billing.notification_outbox.line_id",
+   "to": "stryker_uc10_unused_billing.line_state.line_id",
+   "label": "about",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-14",
+   "from": "stryker_uc10_unused_billing.srv_line.pk",
+   "to": "gold.gold_unused_billing_line.line_id",
+   "label": "cache of",
+   "kind": "operational",
+   "enforced": false
+  },
+  {
+   "id": "rel-lb-15",
+   "from": "stryker_uc10_unused_billing.srv_business_comment.pk",
+   "to": "silver.silver_business_comment.comment_id",
+   "label": "cache of",
+   "kind": "operational",
+   "enforced": false
+  }
+ ],
+ "architecture": {
+  "title": "Unused Billing & LTC Flip Tracking - architecture to columns",
+  "boundary": "Databricks",
+  "nodes": [
+   {
+    "id": "jde",
+    "label": "JD Edwards ERP",
+    "vendor": "F4211 \u00b7 F41021 \u00b7 F03B11 \u00b7 F4101",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 0,
+    "logo": null,
+    "mono": "JD",
+    "summary": "Sales-order lines, consignment stock, invoices / credit memos and items in standard JDE layout",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Sales-order lines, consignment stock, invoices / credit memos and items in standard JDE layout"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_jde_f4211_sales_order_detail",
+     "bronze.bronze_jde_f41021_item_location",
+     "bronze.bronze_jde_f03b11_customer_ledger",
+     "bronze.bronze_jde_f4101_item_master"
+    ]
+   },
+   {
+    "id": "excel",
+    "label": "Excel flagging workbooks",
+    "vendor": "Regional UB workbooks",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 1,
+    "logo": null,
+    "mono": "XL",
+    "summary": "The manual flagging workbooks being replaced - extracted once, never written back",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "The manual flagging workbooks being replaced - extracted once, never written back"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_unused_billing_lines"
+    ]
+   },
+   {
+    "id": "powerapps",
+    "label": "Power Apps comments",
+    "vendor": "Legacy write-back",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 2,
+    "logo": null,
+    "mono": "PA",
+    "summary": "Business comments written back by the old Power Apps form (read-only history)",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Business comments written back by the old Power Apps form (read-only history)"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_business_comments"
+    ]
+   },
+   {
+    "id": "crm",
+    "label": "CRM / MDM",
+    "vendor": "Customer Master",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 3,
+    "logo": null,
+    "mono": "CR",
+    "summary": "Customer golden record: type, country, owners",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Customer golden record: type, country, owners"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_customer_master"
+    ]
+   },
+   {
+    "id": "ltcsys",
+    "label": "Consignment contracts",
+    "vendor": "LTC agreements",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 4,
+    "logo": null,
+    "mono": "LT",
+    "summary": "Long-Term Consignment agreements and schedule lines",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Long-Term Consignment agreements and schedule lines"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_ltc_consignment_agreements",
+     "bronze.bronze_ltc_agreement_lines"
+    ]
+   },
+   {
+    "id": "oms",
+    "label": "Order management",
+    "vendor": "Sales Order History",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 5,
+    "logo": null,
+    "mono": "OM",
+    "summary": "Order headers with case, surgeon, PO and channel",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Order headers with case, surgeon, PO and channel"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_sales_order_history"
+    ]
+   },
+   {
+    "id": "treasury",
+    "label": "Group Treasury",
+    "vendor": "Month-end FX",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 6,
+    "logo": null,
+    "mono": "FX",
+    "summary": "Month-end FX rates for USD exposure",
+    "facts": [
+     {
+      "label": "App reads",
+      "value": "Month-end FX rates for USD exposure"
+     },
+     {
+      "label": "Write-back",
+      "value": "No - referenced, never copied back"
+     }
+    ],
+    "targets": [
+     "bronze.bronze_ref_fx_rates"
+    ]
+   },
+   {
+    "id": "bronze",
+    "label": "Bronze",
+    "vendor": "Unity Catalog \u00b7 raw sources",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 1,
+    "row": 0,
+    "lane": "bronze",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "summary": "Unity Catalog \u00b7 raw sources",
+    "tables": 11,
+    "rows": 561,
+    "facts": []
+   },
+   {
+    "id": "silver",
+    "label": "Silver",
+    "vendor": "conformed + DQ flags",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 2,
+    "row": 0,
+    "lane": "silver",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "summary": "conformed + DQ flags",
+    "tables": 8,
+    "rows": 453,
+    "facts": []
+   },
+   {
+    "id": "gold",
+    "label": "Gold",
+    "vendor": "line fact + roll-ups",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 3,
+    "row": 0,
+    "lane": "gold",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "summary": "line fact + roll-ups",
+    "tables": 5,
+    "rows": 177,
+    "facts": []
+   },
+   {
+    "id": "lakebase",
+    "label": "Lakebase",
+    "vendor": "workflow system of record",
+    "kind": "store",
+    "zone": "inside",
+    "col": 3,
+    "row": 1,
+    "lane": "lakebase",
+    "products": [
+     "lakebase"
+    ],
+    "summary": "workflow system of record",
+    "tables": 20,
+    "rows": 631,
+    "facts": []
+   },
+   {
+    "id": "app",
+    "label": "Databricks App",
+    "vendor": "worklist \u00b7 approvals \u00b7 dashboards",
+    "kind": "consumer",
+    "zone": "inside",
+    "col": 4,
+    "row": 1,
+    "lane": null,
+    "products": [
+     "databricks-apps"
+    ],
+    "summary": "worklist \u00b7 approvals \u00b7 dashboards",
+    "tables": null,
+    "rows": null,
+    "facts": []
+   },
+   {
+    "id": "genie",
+    "label": "Genie space",
+    "vendor": "plain-English questions",
+    "kind": "service",
+    "zone": "inside",
+    "col": 4,
+    "row": 0,
+    "lane": null,
+    "products": [
+     "genie"
+    ],
+    "summary": "plain-English questions",
+    "tables": null,
+    "rows": null,
+    "facts": []
+   }
+  ],
+  "edges": [
+   {
+    "from": "jde",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "excel",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "powerapps",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "crm",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "ltcsys",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "oms",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "treasury",
+    "to": "bronze",
+    "label": "extract (read-only)",
+    "kind": "read"
+   },
+   {
+    "from": "bronze",
+    "to": "silver",
+    "label": "conform \u00b7 dedupe \u00b7 match JDE",
+    "kind": "flow"
+   },
+   {
+    "from": "silver",
+    "to": "gold",
+    "label": "ageing \u00b7 exposure \u00b7 flips",
+    "kind": "flow"
+   },
+   {
+    "from": "gold",
+    "to": "lakebase",
+    "label": "serving cache",
+    "kind": "publish"
+   },
+   {
+    "from": "gold",
+    "to": "genie",
+    "label": "governed tables + comments",
+    "kind": "flow"
+   },
+   {
+    "from": "lakebase",
+    "to": "app",
+    "label": "workflow state",
+    "kind": "flow"
+   },
+   {
+    "from": "app",
+    "to": "gold",
+    "label": "publishes live status",
+    "kind": "publish"
+   }
+  ]
+ },
+ "totals": {
+  "uc_tables": 24,
+  "lakebase_tables": 20,
+  "uc_rows": 1191
+ },
+ "source": "lakebase",
+ "uc_source": "warehouse",
+ "lakebase_source": "lakebase",
+ "degraded_reason": null
+}

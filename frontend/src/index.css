@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens (HSL). Change --brand-h / --brand-s to re-skin the app. Dark is the default theme. */
+:root {
+  --radius: 0.6rem;
+  --brand-h: 42;
+  --brand-s: 100%;
+  --background: 222 22% 7%;
+  --foreground: 210 20% 97%;
+  --card: 222 20% 10.5%;
+  --card-foreground: 210 20% 97%;
+  --muted: 222 16% 15%;
+  --muted-foreground: 215 15% 72%;
+  --primary: var(--brand-h) var(--brand-s) 52%;
+  --primary-foreground: 222 30% 8%;
+  --accent: 222 16% 18%;
+  --border: 222 14% 20%;
+  --ring: var(--brand-h) var(--brand-s) 52%;
+  --success: 152 62% 45%;
+  --warning: 34 94% 56%;
+  --destructive: 0 74% 58%;
+  --info: 205 90% 60%;
+  --sidebar: 222 24% 8.5%;
+  --db-orange: 20 100% 60%;
+  --db-lava: 6 100% 57%;
+  --db-teal: 174 100% 39%;
+  --font-size: 14px;
+  --text-ui-xs: 11px;
+  --text-ui-sm: 12px;
+  --text-ui-base: 13px;
+  --text-ui-md: 14px;
+  --text-ui-lg: 16px;
+  --text-ui-xl: 20px;
+  --text-ui-2xl: 26px;
+}
+.light {
+  --background: 220 20% 97%;
+  --foreground: 222 40% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 40% 11%;
+  --muted: 220 16% 93%;
+  --muted-foreground: 220 10% 38%;
+  --primary: var(--brand-h) 92% 42%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 220 16% 90%;
+  --border: 220 14% 86%;
+  --sidebar: 0 0% 100%;
+}
+/* progressive type scale: everything grows together on large screens */
+@media (min-width: 1600px) { :root { --font-size: 15px; --text-ui-xs: 12px; --text-ui-sm: 13px; --text-ui-base: 14px; --text-ui-md: 15px; --text-ui-lg: 17px; --text-ui-xl: 22px; --text-ui-2xl: 28px; } }
+@media (min-width: 1920px) { :root { --font-size: 16px; --text-ui-xs: 12.5px; --text-ui-sm: 14px; --text-ui-base: 15px; --text-ui-md: 16px; --text-ui-lg: 18px; --text-ui-xl: 24px; --text-ui-2xl: 31px; } }
+@media (min-width: 2560px) { :root { --font-size: 18px; --text-ui-xs: 14px; --text-ui-sm: 15.5px; --text-ui-base: 17px; --text-ui-md: 18px; --text-ui-lg: 20px; --text-ui-xl: 27px; --text-ui-2xl: 35px; } }
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-destructive: hsl(var(--destructive));
+  --color-info: hsl(var(--info));
+  --color-sidebar: hsl(var(--sidebar));
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-lg: var(--radius);
+}
+
+html, body, #root { height: 100%; }
+body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-size: var(--font-size); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+* { border-color: hsl(var(--border)); }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+.glass { background: hsl(var(--card) / 0.72); border: 1px solid hsl(var(--border)); backdrop-filter: blur(8px); }
+.text-ui-xs { font-size: var(--text-ui-xs); }
+.text-ui-sm { font-size: var(--text-ui-sm); }
+.text-ui-base { font-size: var(--text-ui-base); }
+.text-ui-md { font-size: var(--text-ui-md); }
+.text-ui-lg { font-size: var(--text-ui-lg); }
+.text-ui-xl { font-size: var(--text-ui-xl); }
+.text-ui-2xl { font-size: var(--text-ui-2xl); }
+.tabular { font-variant-numeric: tabular-nums; }
+@keyframes dash-flow { to { stroke-dashoffset: -1000; } }
